@@ -733,6 +733,194 @@
     { id: 'correlation_heatmap', title: 'Environmental Feature Correlations', category: 'EDA', filename: 'correlation_heatmap.png', desc: 'Correlation matrix across all pollutant and weather variables.' },
   ];
 
+  // ==================== STATIC ASTHMA EDUCATION CHATBOT ====================
+
+  function generateStaticAsthmaReply(rawMessages) {
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+      return { error: "Request must include a non-empty 'messages' list.", code: 'validation_error', status: 400 };
+    }
+    const validated = [];
+    for (let i = 0; i < rawMessages.length; i++) {
+      const item = rawMessages[i];
+      if (!item || typeof item !== 'object') {
+        return { error: `Message at index ${i} must be an object.`, code: 'validation_error', status: 400 };
+      }
+      if (item.role !== 'user' && item.role !== 'assistant') {
+        return { error: `Invalid message role '${item.role}'. Only 'user' and 'assistant' are allowed.`, code: 'validation_error', status: 400 };
+      }
+      if (typeof item.content !== 'string' || !item.content.trim()) {
+        return { error: `Message at index ${i} must have non-empty text content.`, code: 'validation_error', status: 400 };
+      }
+      const cleaned = item.content.trim();
+      if (cleaned.length > 1000) {
+        return { error: `Message at index ${i} exceeds the 1000-character limit.`, code: 'validation_error', status: 400 };
+      }
+      validated.push({ role: item.role, content: cleaned });
+    }
+    if (validated[validated.length - 1].role !== 'user') {
+      return { error: "The latest message must have role 'user'.", code: 'validation_error', status: 400 };
+    }
+
+    const latest = validated[validated.length - 1].content;
+    const q = latest.toLowerCase();
+    const prevContext = validated.slice(-4, -1).map((m) => m.content.toLowerCase()).join(' ');
+
+    // 1. Emergency red-flag safety guardrail
+    if (/(can'?t breathe|cannot breathe|blue lips|turning blue|unable to speak|gasping|choking|severe attack|dying|emergency|passing out|fainting|lips.*blue)/.test(q)) {
+      return {
+        reply:
+          '### Urgent: Seek Immediate Emergency Medical Care\n\n' +
+          'The symptoms you described can indicate a **life-threatening asthma emergency**.\n\n' +
+          '- **Call emergency services immediately** (**112** or **108** in India, **911** in the US, or your local emergency number).\n' +
+          '- Follow your physician-prescribed **Emergency Asthma Action Plan** while waiting for help.\n' +
+          '- Sit upright to keep your airways as open as possible — do not lie flat.\n\n' +
+          '*This assistant is for general education only and cannot provide emergency medical care.*',
+      };
+    }
+
+    // 2. Strict safety boundary: personal diagnosis or medication dosing refusal
+    if (/(do i have asthma|diagnose me|am i asthmatic|how many puffs|what dose|dosage|should i take|can i stop taking|prescribe|increase my dose|change my medication)/.test(q)) {
+      return {
+        reply:
+          'I can only provide **general educational information** about asthma.\n\n' +
+          '- I **cannot diagnose** asthma or evaluate personal symptoms.\n' +
+          '- I **cannot prescribe medications**, recommend specific puff counts/dosages, or advise starting, stopping, or changing any treatment.\n\n' +
+          'Please consult a qualified physician or pulmonologist for personalized diagnosis and an individualized **GINA Asthma Action Plan**. If you would like, I can explain general concepts such as how rescue and controller inhalers differ or common environmental triggers!',
+      };
+    }
+
+    // 3. Rescue vs. Controller inhalers
+    if (/(rescue|controller|inhaler|albuterol|salbutamol|saba|ics|steroid|bronchodilator|spacer|puffer)/.test(q)) {
+      return {
+        reply:
+          '### Rescue vs. Controller Inhalers\n\n' +
+          'Asthma inhalers generally fall into two educational categories under **GINA guidelines**:\n\n' +
+          '| Type | Purpose | How It Works | Typical Role |\n' +
+          '| --- | --- | --- | --- |\n' +
+          '| **Rescue (Reliever)** | Quick symptom relief | Fast-acting bronchodilators (e.g., SABA or low-dose ICS-formoterol) relax tight airway muscles within minutes | Used during sudden wheezing, chest tightness, or breathlessness |\n' +
+          '| **Controller (Preventer)** | Long-term airway control | Anti-inflammatory therapy (typically inhaled corticosteroids / ICS) reduces underlying airway swelling | Taken regularly as prescribed to prevent future flare-ups |\n\n' +
+          '**Good to know:** Using a **spacer** with a metered-dose inhaler helps deliver more medicine into the lungs and less into the throat. Always follow the specific regimen prescribed by your doctor.',
+      };
+    }
+
+    // 4. PM2.5, AQI, NO2, SO2, air pollution
+    if (/(pm2\.?5|pm10|aqi|air quality|pollution|smog|no2|so2|co2|particulate|nitrogen|sulphur|sulfur|cams)/.test(q)) {
+      return {
+        reply:
+          '### How PM2.5 & Air Pollution Affect Asthma\n\n' +
+          '**PM2.5** refers to microscopic fine particulate matter (≤ 2.5 micrometers — about 30× smaller than a human hair) generated by vehicle exhaust, construction dust, industrial emissions, and biomass burning.\n\n' +
+          '- **Deep Lung Penetration:** Because PM2.5 particles are so tiny, they bypass upper-airway filters and settle deep in the bronchioles, provoking airway inflammation and hyper-responsiveness.\n' +
+          '- **Gaseous Irritants (NO2 & SO2):** Traffic-related **NO2** and industrial **SO2** irritate airway linings and amplify sensitivity to allergens like pollen and dust.\n' +
+          '- **WHO Reference Guideline:** WHO recommends keeping 24-hour average PM2.5 below **15 µg/m³**, whereas urban smog episodes can exceed **150–300+ µg/m³**.\n\n' +
+          '**General Precautions on High-AQI Days:**\n' +
+          '1. Check ambient **AQI** before outdoor exercise and shift strenuous workouts indoors during spikes.\n' +
+          '2. Keep windows closed during peak traffic/inversion hours and use a **HEPA air purifier** if available.\n' +
+          '3. Wear a well-fitted **N95/FFP2 respirator** when commuting through heavy smog.',
+      };
+    }
+
+    // 5. Common triggers
+    if (/(trigger|cause|causes|dust|pollen|allergen|smoke|mold|cold air|weather|humidity|exercise|pet|dander)/.test(q)) {
+      return {
+        reply:
+          '### Common Asthma Triggers\n\n' +
+          'Asthma triggers vary from person to person, but generally fall into four main groups:\n\n' +
+          '- **Air Pollution & Smoke:** Fine particulates (**PM2.5**), vehicle exhaust (**NO2**), tobacco smoke, incense, and biomass/crop-burning smog.\n' +
+          '- **Indoor & Outdoor Allergens:** House dust mites, seasonal tree/grass pollen, mold spores, cockroaches, and pet dander.\n' +
+          '- **Weather & Temperature Shifts:** Sudden cold dry air, high humidity/thunderstorm pollen bursts, and winter temperature inversions.\n' +
+          '- **Biological & Lifestyle Factors:** Viral respiratory infections (colds/flu), strenuous outdoor exercise in polluted/cold air, strong chemical fragrances, and stress.\n\n' +
+          'Identifying personal triggers and tracking local AQI helps people reduce avoidable flare-ups.',
+      };
+    }
+
+    // 6. Symptoms, nocturnal dyspnea, PEF, GINA zones
+    if (/(symptom|wheez|cough|shortness of breath|chest tight|night|nocturnal|pef|peak flow|gina|action plan|zone)/.test(q)) {
+      return {
+        reply:
+          '### Common Asthma Symptoms & Monitoring Concepts\n\n' +
+          'Classic educational signs associated with asthma include:\n\n' +
+          '- **Wheezing:** A whistling sound during exhalation caused by narrowed airways.\n' +
+          '- **Shortness of Breath (Dyspnea):** Feeling winded, especially during exertion or pollution spikes.\n' +
+          '- **Chest Tightness:** A feeling of pressure or constriction across the chest.\n' +
+          '- **Persistent Coughing:** Often worse at night (**nocturnal symptoms**) or early in the morning.\n\n' +
+          '**Peak Expiratory Flow (PEF) & Action Plan Zones:**\n' +
+          '- **Green Zone (≥ 80% personal best):** Stable control; routine preventive care.\n' +
+          '- **Yellow Zone (60–79%):** Caution; increased airway narrowing — follow doctor-prescribed step-up guidance.\n' +
+          '- **Red Zone (< 60%):** Medical alert — seek prompt medical attention.\n\n' +
+          '*Only a healthcare professional can evaluate personal symptoms or confirm an asthma diagnosis.*',
+      };
+    }
+
+    // 7. What is asthma?
+    if (/(what is asthma|define asthma|explain asthma|about asthma|chronic|airway|bronch)/.test(q)) {
+      return {
+        reply:
+          '### What Is Asthma?\n\n' +
+          '**Asthma** is a common, long-term (chronic) respiratory condition that affects the airways (bronchial tubes) carrying air into and out of the lungs.\n\n' +
+          'During an asthma flare-up, three main changes narrow the airways:\n' +
+          '1. **Airway Inflammation:** The inner lining becomes swollen and extra sensitive to triggers.\n' +
+          '2. **Bronchoconstriction:** Muscles wrapped around the airways tighten.\n' +
+          '3. **Excess Mucus:** Thick mucus further narrows airflow.\n\n' +
+          'While asthma is chronic, most people achieve strong day-to-day control through trigger awareness, air-quality monitoring, and a clinician-guided **Asthma Action Plan**.',
+      };
+    }
+
+    // 8. Precautions / prevention / how to protect / HridyaVayu info
+    if (/(precaution|prevent|protect|manage|mask|n95|hepa|avoid|hridyavayu|model|stacking|how does.*work|follow.?up|tell me more)/.test(q)) {
+      if (/(hridyavayu|model|stacking|ensemble)/.test(q)) {
+        return {
+          reply:
+            '### About HridyaVayu\n\n' +
+            '**HridyaVayu** is a connected respiratory clinical decision support platform combining:\n\n' +
+            '- **Live Environmental Telemetry:** Real-time Open-Meteo European CAMS atmospheric metrics (AQI, PM2.5, NO2, SO2, temperature, humidity).\n' +
+            '- **6-Model Stacking Ensemble:** XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, and MLP Neural Network blended by a Logistic Regression meta-learner.\n' +
+            '- **Entropy-Gated GINA Safety Guardrails:** Deterministic safety escalations when prediction uncertainty is high or acute red flags are reported.\n\n' +
+            '*Note: This chat assistant stays strictly educational and does not access your personal records or compute personal risk scores.*',
+        };
+      }
+      return {
+        reply:
+          '### General Asthma Precautions & Everyday Protection\n\n' +
+          '- **Monitor Air Quality Daily:** Plan outdoor workouts when AQI and PM2.5 are lower (often mid-afternoon rather than early-morning winter inversions).\n' +
+          '- **Reduce Indoor Triggers:** Wash bedding weekly in hot water, avoid indoor tobacco/incense smoke, and consider a **HEPA filter** in bedrooms.\n' +
+          '- **Use Barrier Protection in Smog:** Wear a snug **N95/FFP2** mask during severe pollution episodes.\n' +
+          '- **Follow Your Written Action Plan:** Keep prescribed medications accessible and review inhaler technique regularly with your healthcare provider.',
+      };
+    }
+
+    // 9. Greeting or polite follow-up
+    if (/^(hi|hello|hey|good morning|good evening|thanks|thank you)\b/.test(q)) {
+      return {
+        reply:
+          'Hello! I am HridyaVayu\'s **Asthma Education Assistant**. Feel free to ask about:\n\n' +
+          '- **What asthma is** and how airways react during flare-ups\n' +
+          '- **Common triggers** (dust, pollen, weather, smog)\n' +
+          '- **Air quality metrics** (PM2.5, AQI, NO2, SO2) and precautions\n' +
+          '- **Rescue vs. controller inhalers** and GINA action plan concepts',
+      };
+    }
+
+    // 10. Follow-up referencing prior asthma conversation
+    if (prevContext && /(how|why|what about|more|explain|prevent|avoid|tips|children|kids)/.test(q)) {
+      return {
+        reply:
+          'To build on our discussion: managing asthma exposure generally centers on **reducing avoidable triggers** (tracking daily AQI/PM2.5, minimizing indoor dust/smoke, using HEPA filtration or N95 masks during smog peaks) and staying consistent with a **physician-guided Asthma Action Plan**.\n\n' +
+          'Would you like to explore **PM2.5 & air quality**, **rescue vs. controller inhalers**, or **common asthma triggers** in more detail?',
+      };
+    }
+
+    // 11. Off-topic guardrail (matches Parshv's SYSTEM_INSTRUCTION)
+    return {
+      reply:
+        'I am designed specifically to help with **asthma and respiratory health education** — I cannot assist with unrelated topics.\n\n' +
+        'You can ask me about:\n' +
+        '- **What is asthma?**\n' +
+        '- **Common asthma triggers** (dust, pollen, weather, smoke)\n' +
+        '- **How PM2.5, AQI, NO2, and SO2 affect breathing**\n' +
+        '- **Rescue vs. controller inhalers** and general precautions',
+    };
+  }
+
   async function handleVirtualApi(urlStr, options) {
     const parsedUrl = new URL(urlStr, global.location ? global.location.href : 'http://localhost/');
     const path = parsedUrl.pathname;
@@ -762,6 +950,14 @@
 
     if (path === '/api/figures_list') {
       return jsonResponse({ success: true, figures: FIGURES_LIST });
+    }
+
+    if (path === '/api/chat') {
+      const res = generateStaticAsthmaReply(body.messages);
+      if (res.error) {
+        return jsonResponse({ success: false, error: res.error, code: res.code }, res.status || 400);
+      }
+      return jsonResponse({ success: true, reply: res.reply });
     }
 
     if (path === '/api/stats') {
