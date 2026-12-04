@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './AppContext';
 import { Footer, Header, ToastContainer } from './components/Layout';
+import { ChatWidget } from './components/ChatWidget';
 import {
   AuthModal,
   DoctorSummaryModal,
@@ -50,6 +51,7 @@ function MainLayout() {
       <PrivacyModal />
       <LightboxModal />
       <ToastContainer />
+      <ChatWidget />
     </div>
   );
 }
