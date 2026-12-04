@@ -1337,8 +1337,8 @@
         },
         six_model_metrics: seed.six_model_metrics || {},
         recent_predictions: [...store.predictions, ...(seed.recent_predictions || [])].slice(0, 15),
-        recent_sensors: store.sensors.slice(0, 10),
-        recent_alerts: store.alerts.slice(0, 10),
+        recent_sensors: [...store.sensors, ...(seed.recent_sensors || [])].slice(0, 10),
+        recent_alerts: [...store.alerts, ...(seed.recent_alerts || [])].slice(0, 10),
       });
     }
 

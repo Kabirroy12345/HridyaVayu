@@ -273,6 +273,20 @@ def export_initial_telemetry():
     for r in dist_rows:
         if r["risk_level"] in dist:
             dist[r["risk_level"]] = r["cnt"]
+    recent_sensors = [
+        dict(r)
+        for r in cur.execute(
+            """SELECT id, user_id, timestamp, air_quality, pm25, so2_level, no2_level, co2_level, humidity, temperature
+               FROM sensor_data ORDER BY id DESC LIMIT 10"""
+        ).fetchall()
+    ]
+    recent_alerts = [
+        dict(r)
+        for r in cur.execute(
+            """SELECT id, user_id, message, timestamp
+               FROM alert ORDER BY id DESC LIMIT 10"""
+        ).fetchall()
+    ]
     conn.close()
 
     six_metrics = {}
@@ -292,6 +306,8 @@ def export_initial_telemetry():
         "distribution": dist,
         "six_model_metrics": six_metrics,
         "recent_predictions": recent_predictions,
+        "recent_sensors": recent_sensors,
+        "recent_alerts": recent_alerts,
     }
     out_path = os.path.join(DATA_OUT, "initial_telemetry.json")
     with open(out_path, "w", encoding="utf-8") as f:

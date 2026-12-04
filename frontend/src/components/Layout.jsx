@@ -19,27 +19,10 @@ import {
 } from 'lucide-react';
 import { MONITORING_STATIONS, useApp } from '../AppContext';
 import { decodeJwtPayload } from '../api';
+import { HridyaVayuLogo } from './BrandLogo';
 
 export function LungsIcon({ size = 20 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3v7" />
-      <path d="M12 10 9.2 12.2" />
-      <path d="M12 10 14.8 12.2" />
-      <path d="M9.5 7.5C6.5 8 4 11.4 4 15.8c0 2.7 1.6 4.7 3.8 4.7 1.6 0 2.7-.9 2.7-2.4V9.8c0-1.3-.4-2.4-1-2.3Z" />
-      <path d="M14.5 7.5c3 .5 5.5 3.9 5.5 8.3 0 2.7-1.6 4.7-3.8 4.7-1.6 0-2.7-.9-2.7-2.4V9.8c0-1.3.4-2.4 1-2.3Z" />
-    </svg>
-  );
+  return <HridyaVayuLogo size={size} />;
 }
 
 export function Header() {
@@ -110,14 +93,14 @@ export function Header() {
             onClick={() => navigateTo('overview')}
             title="HridyaVayu Clinical Decision Support"
           >
-            <span className="brand-mark">
-              <LungsIcon size={20} />
+            <span className="brand-mark-svg">
+              <HridyaVayuLogo size={38} />
             </span>
             <span>
               <span className="brand-title">
                 HridyaVayu <span className="brand-devanagari">हृदयवायु</span>
               </span>
-              <span className="brand-sub">GINA 2026 Respiratory CDS</span>
+              <span className="brand-sub">GINA 2026 Respiratory AI</span>
             </span>
           </button>
 
@@ -297,9 +280,17 @@ export function Footer() {
       <div className="footer-inner">
         <div className="footer-top">
           <div>
-            <h3 style={{ color: '#ffffff', fontSize: '1.15rem', marginBottom: '0.5rem' }}>
-              HridyaVayu <span style={{ color: '#a1a1aa', fontWeight: 400, fontSize: '0.9rem' }}>हृदयवायु</span>
-            </h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '0.7rem' }}>
+              <HridyaVayuLogo size={36} />
+              <div>
+                <h3 style={{ color: '#ffffff', fontSize: '1.15rem', lineHeight: 1.15 }}>
+                  HridyaVayu <span style={{ color: '#5eead4', fontWeight: 500, fontSize: '0.88rem' }}>हृदयवायु</span>
+                </h3>
+                <span style={{ fontSize: '0.68rem', color: '#94a3b8', letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+                  Connected Respiratory Clinical AI
+                </span>
+              </div>
+            </div>
             <p style={{ fontSize: '0.84rem', color: '#a1a1aa', maxWidth: '46ch', lineHeight: 1.6 }}>
               Connected asthma exacerbation prediction combining European CAMS atmospheric dispersion telemetry, standardized GINA clinical intake, and a 6-model stacking ensemble with entropy-gated safety guardrails.
             </p>

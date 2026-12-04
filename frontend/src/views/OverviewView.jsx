@@ -3,18 +3,23 @@ import {
   Activity,
   ArrowRight,
   BarChart2,
+  Bot,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Cpu,
+  KeyRound,
   Layers,
   MapPin,
   RefreshCw,
   Satellite,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
+  Wind,
 } from 'lucide-react';
 import { MONITORING_STATIONS, useApp } from '../AppContext';
-import { LungsIcon } from '../components/Layout';
 import { api } from '../api';
 
 const SLIDES = [
@@ -25,22 +30,46 @@ const SLIDES = [
   { src: 'web_ui/assets/slideshow/slide_5.png', title: 'Winter Air Pollution and Asthma Risk' },
 ];
 
+const PIPELINE_STEPS = [
+  {
+    step: '01',
+    icon: Wind,
+    title: 'Multimodal Telemetry & GINA Intake',
+    desc: 'Ingests 7 real-time Open-Meteo CAMS atmospheric streams (AQI, PM2.5, NO2, SO2, CO2, Temp, RH) alongside 5 standardized GINA clinical screening inputs into a normalized 27-feature vector.',
+    tag: '27 Engineered Features',
+  },
+  {
+    step: '02',
+    icon: Cpu,
+    title: '6-Model Stacking + Entropy Gate',
+    desc: 'XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, and MLP generate calibrated probabilities fused by a Logistic Regression meta-learner with Shannon entropy H(P) safety gating.',
+    tag: '75.0% Acc • 0.849 AUC',
+  },
+  {
+    step: '03',
+    icon: ShieldCheck,
+    title: 'Proactive Care, SOS & Surveillance',
+    desc: 'Delivers actionable GINA directives, 200-dose smart inhaler adherence tracking, instant SOS 112 dispatch, an Asthma Info AI Chatbot, and a JWT-protected Physician Console.',
+    tag: 'GINA Step-5 Guardrails',
+  },
+];
+
 const FAQS = [
   {
     q: 'How does HridyaVayu predict asthma exacerbation risk?',
-    a: 'The backend fuses 7 live atmospheric variables from Open-Meteo European CAMS (AQI, PM2.5, NO2, SO2, CO2, temperature, humidity) with 5 standardized GINA screening inputs and 15 engineered interaction features. A 6-model stacking ensemble (XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, MLP) blended by a Logistic Regression meta-learner produces calibrated probabilities.',
+    a: 'The platform fuses 7 live atmospheric variables from Open-Meteo European CAMS (AQI, PM2.5, NO2, SO2, CO2, temperature, humidity) with 5 standardized GINA screening inputs and 15 engineered interaction features. A 6-model stacking ensemble (XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, MLP) blended by a Logistic Regression meta-learner produces calibrated risk probabilities.',
   },
   {
     q: 'What is Shannon entropy-gated clinical safety?',
     a: 'When model prediction entropy H(P) >= 1.0 or when acute clinical red flags are reported (daily symptoms or frequent nocturnal breathlessness), deterministic GINA Step-5 safety guardrails enforce an upgrade-only safety override so high-risk patients are never under-triaged.',
   },
   {
-    q: 'Does HridyaVayu diagnose asthma or alter prescriptions?',
-    a: 'No. It is an assistive clinical decision support and environmental risk-planning tool. Medication regimens must always follow your physician-prescribed Asthma Action Plan. For emergencies, dial 112 or 108.',
+    q: 'How is patient & physician data secured?',
+    a: 'HridyaVayu enforces Argon2id password hashing, HS256 JWT Bearer token authentication, role-based access control (separating Patient and Physician/Admin scopes), and strict ownership checks on every clinical endpoint.',
   },
   {
-    q: 'How does the smart inhaler canister tracker work?',
-    a: 'Each logged actuation is persisted in SQLite per patient profile against a standard 200-dose metered-dose canister capacity. You can log doses as you take them or recalibrate when starting a new canister.',
+    q: 'Does HridyaVayu diagnose asthma or alter prescriptions?',
+    a: 'No. It is an assistive clinical decision support and environmental risk-planning tool. Medication regimens must always follow your physician-prescribed Asthma Action Plan. For emergencies, dial 112 or 108.',
   },
 ];
 
@@ -152,6 +181,11 @@ export default function OverviewView() {
     }
   };
 
+  const openChatbotFromHero = () => {
+    const fab = document.querySelector('.hv-chat-fab');
+    if (fab) fab.click();
+  };
+
   const currentStationId =
     envData.stationId === 'gps'
       ? 'gps'
@@ -173,31 +207,32 @@ export default function OverviewView() {
   ];
 
   return (
-    <div>
-      {/* Hero Split */}
-      <section className="hero-panel">
-        <div>
-          <div className="hero-eyebrow">
-            <Activity size={15} />
-            <span>Asthma Exacerbation Risk Stratification</span>
+    <div className="landing-flow">
+      {/* ==================== 1. FLAGSHIP ATMOSPHERIC HERO ==================== */}
+      <section className="hero-panel hero-editorial">
+        <div className="hero-left-col">
+          <div className="hero-eyebrow-pill">
+            <span className="hero-pulse-dot" />
+            <span>GINA 2026 Respiratory AI &bull; 6-Model Stacking Ensemble</span>
           </div>
 
-          <h1 className="hero-headline">
-            Proactive respiratory triage <span>before airway constriction begins.</span>
+          <h1 className="hero-headline hero-headline-light">
+            Proactive respiratory triage{' '}
+            <span className="hero-headline-accent">before airway constriction begins.</span>
           </h1>
 
-          <p className="hero-copy">
-            HridyaVayu correlates live satellite atmospheric telemetry with standardized GINA screening criteria using a 6-model stacking ensemble and deterministic clinical safety guardrails.
+          <p className="hero-copy hero-copy-light">
+            HridyaVayu fuses live European CAMS atmospheric satellite telemetry with standardized GINA clinical intake, a 6-model stacking ensemble, entropy-gated safety guardrails, and JWT-secured clinical surveillance.
           </p>
 
           <div className="hero-actions">
             {isPhysician ? (
               <>
-                <button type="button" className="btn btn-primary" onClick={() => navigateTo('physician')}>
+                <button type="button" className="btn btn-hero-bright" onClick={() => navigateTo('physician')}>
                   <Stethoscope size={15} />
                   <span>Open Physician Console</span>
                 </button>
-                <button type="button" className="btn btn-secondary" onClick={() => navigateTo('patient', 1)}>
+                <button type="button" className="btn btn-hero-glass" onClick={() => navigateTo('patient', 1)}>
                   <span>Assess a Patient</span>
                   <ArrowRight size={15} />
                 </button>
@@ -206,19 +241,19 @@ export default function OverviewView() {
               <>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-hero-bright"
                   onClick={() => (isPatient ? navigateTo('patient', 1) : openRolePortal('patient', 'User'))}
                 >
-                  <span>{isPatient ? 'Start My Assessment' : 'Patient Portal'}</span>
+                  <span>{isPatient ? 'Start My Assessment' : 'Launch Patient Portal'}</span>
                   <ArrowRight size={16} />
                 </button>
 
                 {isPatient ? (
-                  <button type="button" className="btn btn-secondary" onClick={() => setProfileModalOpen(true)}>
+                  <button type="button" className="btn btn-hero-glass" onClick={() => setProfileModalOpen(true)}>
                     <span>My Clinical Profile</span>
                   </button>
                 ) : (
-                  <button type="button" className="btn btn-secondary" onClick={() => openRolePortal('physician', 'Admin')}>
+                  <button type="button" className="btn btn-hero-glass" onClick={() => openRolePortal('physician', 'Admin')}>
                     <Stethoscope size={15} />
                     <span>Physician Console</span>
                   </button>
@@ -228,54 +263,35 @@ export default function OverviewView() {
 
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-hero-subtle"
               onClick={() => syncLiveEnvironment({ useGps: true })}
               disabled={envLoading}
             >
-              <RefreshCw size={15} />
-              <span>{envLoading ? 'Syncing GPS...' : 'Sync My GPS'}</span>
+              <RefreshCw size={14} />
+              <span>{envLoading ? 'Syncing GPS...' : 'Sync GPS'}</span>
+            </button>
+
+            <button type="button" className="btn btn-hero-subtle" onClick={openChatbotFromHero}>
+              <Bot size={14} />
+              <span>Ask Asthma AI</span>
             </button>
           </div>
 
           {isPatient && (
-            <div
-              className="card-subtle"
-              style={{
-                padding: '0.68rem 0.95rem',
-                marginBottom: '1.15rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.75rem',
-                flexWrap: 'wrap',
-                fontSize: '0.8rem',
-              }}
-            >
+            <div className="hero-glass-banner">
               <span>
-                Signed in as <strong>{currentUser?.name}</strong> • Canister:{' '}
-                <strong className="mono">{Math.max(0, 200 - dosesUsed)}/200</strong> left • Alerts:{' '}
+                Signed in as <strong>{currentUser?.name}</strong> &bull; Canister:{' '}
+                <strong className="mono">{Math.max(0, 200 - dosesUsed)}/200</strong> left &bull; Alerts:{' '}
                 <strong className="mono">{userAlerts.length}</strong>
               </span>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigateTo('patient', 3)}>
-                Inhaler & Alerts
+              <button type="button" className="btn btn-hero-glass btn-sm" onClick={() => navigateTo('patient', 3)}>
+                Inhaler &amp; Alerts
               </button>
             </div>
           )}
 
           {liveStats.latest && (
-            <div
-              className="card-subtle"
-              style={{
-                padding: '0.62rem 0.9rem',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.75rem',
-                flexWrap: 'wrap',
-                fontSize: '0.8rem',
-              }}
-            >
+            <div className="hero-glass-banner">
               <span>
                 Latest assessment: <strong>{liveStats.latest.patient_name}</strong>{' '}
                 <span className="mono">({Number(liveStats.latest.score || 0).toFixed(2)})</span>
@@ -286,9 +302,9 @@ export default function OverviewView() {
             </div>
           )}
 
-          <div className="hero-meta-strip">
+          <div className="hero-meta-strip hero-meta-strip-4">
             <div className="hero-meta-item">
-              <strong>{liveStats.total !== null ? liveStats.total : '—'}</strong>
+              <strong>{liveStats.total !== null ? liveStats.total : '115+'}</strong>
               <span>Assessments Logged</span>
             </div>
             <div className="hero-meta-item">
@@ -299,11 +315,15 @@ export default function OverviewView() {
               <strong>82.2%</strong>
               <span>High-Risk Recall</span>
             </div>
+            <div className="hero-meta-item">
+              <strong>HS256</strong>
+              <span>JWT + RBAC Secured</span>
+            </div>
           </div>
         </div>
 
-        {/* Live Dynamic Atmospheric Station Panel */}
-        <div className="station-card">
+        {/* Right: Elevated Live Atmospheric Station Card */}
+        <div className="station-card station-card-elevated">
           <div className="station-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <MapPin size={15} color="var(--brand-teal)" />
@@ -329,8 +349,12 @@ export default function OverviewView() {
             </span>
           </div>
 
-          <div className="station-visual">
+          <div className="station-visual station-visual-framed">
             <img src="web_ui/assets/connected_care_nebulizer_showcase.png" alt="Connected respiratory care monitoring device" />
+            <div className="station-visual-chip">
+              <span className={`live-dot ${envData.isFallback ? 'fallback' : ''}`} />
+              <span>{envData.isFallback ? 'Baseline Telemetry' : 'Open-Meteo CAMS Live'}</span>
+            </div>
           </div>
 
           <div className="station-metrics-row">
@@ -341,13 +365,13 @@ export default function OverviewView() {
             <div className="station-metric">
               <div className="station-metric-label">PM2.5</div>
               <div className="station-metric-val">
-                {envData.PM25.toFixed(1)} <span style={{ fontSize: '0.68rem', fontWeight: 400 }}>ug/m3</span>
+                {envData.PM25.toFixed(1)} <span style={{ fontSize: '0.66rem', fontWeight: 400 }}>ug/m3</span>
               </div>
             </div>
             <div className="station-metric">
               <div className="station-metric-label">Temp / RH</div>
               <div className="station-metric-val">
-                {Math.round(envData.Temperature)}°C / {Math.round(envData.Humidity)}%
+                {Math.round(envData.Temperature)}&deg;C / {Math.round(envData.Humidity)}%
               </div>
             </div>
           </div>
@@ -382,7 +406,7 @@ export default function OverviewView() {
               type="button"
               className="btn btn-ghost btn-sm"
               style={{ padding: '0.2rem 0.5rem' }}
-              onClick={() => navigateTo('patient', 2)}
+              onClick={() => (isAuthenticated ? navigateTo('patient', 2) : openRolePortal('patient', 'User'))}
             >
               <span>Inspect 7 sensors</span>
               <ArrowRight size={12} />
@@ -392,14 +416,14 @@ export default function OverviewView() {
 
         {/* Full-Width India Night Satellite + Live 6-City Comparison Band */}
         {cityCompare.length > 0 && (
-          <div className="hero-compare-band">
+          <div className="hero-compare-band hero-compare-light">
             <div className="india-space-map">
               <img
                 src="web_ui/assets/india_night_space_map.jpg"
                 alt="India night city lights seen from outer space"
               />
               <div className="space-map-overlay">
-                <span className="space-map-tag">India Air Shed • Night Satellite View</span>
+                <span className="space-map-tag">India Air Shed &bull; Night Satellite View</span>
                 <span className="space-map-tag mono">CAMS Live Sync</span>
               </div>
               {cityCompare.map((c) => {
@@ -450,7 +474,7 @@ export default function OverviewView() {
                       <div>
                         <strong style={{ fontSize: '0.85rem', display: 'block', color: 'var(--ink-primary)' }}>{c.label}</strong>
                         <span className="mono" style={{ fontSize: '0.71rem', color: 'var(--ink-muted)' }}>
-                          {Math.round(c.temp)}°C • PM2.5 {c.pm25.toFixed(0)} ug/m3
+                          {Math.round(c.temp)}&deg;C &bull; PM2.5 {c.pm25.toFixed(0)} ug/m3
                         </span>
                       </div>
 
@@ -476,31 +500,118 @@ export default function OverviewView() {
         )}
       </section>
 
-      {/* 4 Architecture Pillars */}
-      <section className="pillars-grid">
-        <div className="pillar-box">
-          <div className="pillar-icon-wrap"><Layers size={18} /></div>
-          <h3>6-Model Stacking</h3>
-          <p>XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, and MLP blended by Logistic Regression.</p>
+      {/* ==================== 2. 3-STEP CLINICAL PIPELINE ==================== */}
+      <section className="pipeline-section">
+        <div className="landing-section-head">
+          <span className="section-kicker">End-to-End Architecture</span>
+          <h2>How HridyaVayu Anticipates Flare-Ups</h2>
+          <p>From real-time satellite dispersion sensors to entropy-verified clinical decision support in under a second.</p>
         </div>
-        <div className="pillar-box">
-          <div className="pillar-icon-wrap"><Satellite size={18} /></div>
-          <h3>Live Satellite Feed</h3>
-          <p>Continuous Open-Meteo CAMS readings for AQI, PM2.5, NO2, SO2, temperature, and humidity.</p>
-        </div>
-        <div className="pillar-box">
-          <div className="pillar-icon-wrap"><ShieldCheck size={18} /></div>
-          <h3>Entropy Safety Rails</h3>
-          <p>Shannon entropy gating combined with GINA Step-5 rules prevents dangerous false negatives.</p>
-        </div>
-        <div className="pillar-box">
-          <div className="pillar-icon-wrap"><LungsIcon size={18} /></div>
-          <h3>Inhaler & SOS Loop</h3>
-          <p>SQLite-backed 200-dose canister tracking, alert logs, and rapid emergency distress dispatch.</p>
+
+        <div className="pipeline-grid">
+          {PIPELINE_STEPS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.step} className="pipeline-card">
+                <div className="pipeline-card-top">
+                  <span className="pipeline-num mono">{item.step}</span>
+                  <span className="pipeline-tag">{item.tag}</span>
+                </div>
+                <div className="pipeline-icon">
+                  <Icon size={20} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* India Epidemiological Context + Interactive Slideshow */}
+      {/* ==================== 3. FOUR ARCHITECTURE PILLARS ==================== */}
+      <section className="pillars-grid">
+        <div className="pillar-box pillar-elevated">
+          <div className="pillar-top-row">
+            <div className="pillar-icon-wrap"><Layers size={18} /></div>
+            <span className="pillar-chip mono">0.849 AUC</span>
+          </div>
+          <h3>6-Model Stacking</h3>
+          <p>XGBoost, LightGBM, Random Forest, Gradient Boosting, Extra Trees, and MLP blended by Logistic Regression.</p>
+        </div>
+        <div className="pillar-box pillar-elevated">
+          <div className="pillar-top-row">
+            <div className="pillar-icon-wrap"><Satellite size={18} /></div>
+            <span className="pillar-chip mono">Live CAMS</span>
+          </div>
+          <h3>Live Satellite Feed</h3>
+          <p>Continuous Open-Meteo CAMS readings for AQI, PM2.5, NO2, SO2, temperature, and relative humidity.</p>
+        </div>
+        <div className="pillar-box pillar-elevated">
+          <div className="pillar-top-row">
+            <div className="pillar-icon-wrap"><ShieldCheck size={18} /></div>
+            <span className="pillar-chip mono">H(P) &ge; 1.0</span>
+          </div>
+          <h3>Entropy Safety Rails</h3>
+          <p>Shannon entropy uncertainty gating paired with GINA Step-5 rules prevents dangerous false negatives.</p>
+        </div>
+        <div className="pillar-box pillar-elevated">
+          <div className="pillar-top-row">
+            <div className="pillar-icon-wrap"><KeyRound size={18} /></div>
+            <span className="pillar-chip mono">HS256 JWT</span>
+          </div>
+          <h3>JWT RBAC &amp; Asthma AI</h3>
+          <p>Argon2id + HS256 JWT security, inhaler tracking, SOS dispatch, and an educational Asthma Info Assistant.</p>
+        </div>
+      </section>
+
+      {/* ==================== 4. DUAL-ROLE WORKFLOW SHOWCASE ==================== */}
+      <section className="dual-role-section">
+        <div className="role-showcase-card role-card-patient">
+          <div className="role-card-badge">
+            <Activity size={14} />
+            <span>Patient Companion Portal</span>
+          </div>
+          <h3>Personal Risk Screening &amp; Daily Airway Protection</h3>
+          <p>Designed for patients and families navigating high-pollution urban corridors with clear, actionable guidance.</p>
+          <ul className="role-checklist">
+            <li><CheckCircle2 size={15} /><span>3-step guided GINA intake + GPS/manual sensor calibration</span></li>
+            <li><CheckCircle2 size={15} /><span>Real-time 6-model ensemble probability &amp; care directives</span></li>
+            <li><CheckCircle2 size={15} /><span>200-dose smart inhaler canister tracker &amp; SOS 112 alert</span></li>
+          </ul>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => (isPatient ? navigateTo('patient', 1) : openRolePortal('patient', 'User'))}
+          >
+            <span>Open Patient Portal</span>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+
+        <div className="role-showcase-card role-card-physician">
+          <div className="role-card-badge role-badge-doc">
+            <Stethoscope size={14} />
+            <span>Physician Surveillance Console</span>
+          </div>
+          <h3>Cohort Triage, Longitudinal Telemetry &amp; Benchmarks</h3>
+          <p>Role-gated clinician cockpit secured by Admin JWT claims for rapid population-level respiratory oversight.</p>
+          <ul className="role-checklist">
+            <li><CheckCircle2 size={15} /><span>Live patient risk triage stream with model-by-model breakdown</span></li>
+            <li><CheckCircle2 size={15} /><span>Sensor telemetry audit logs &amp; elevated-risk alert feed</span></li>
+            <li><CheckCircle2 size={15} /><span>6-model + Meta-LR validation accuracy &amp; F1 benchmark matrix</span></li>
+          </ul>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => (isPhysician ? navigateTo('physician') : openRolePortal('physician', 'Admin'))}
+          >
+            <span>Open Physician Console</span>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </section>
+
+      {/* ==================== 5. INDIA EPIDEMIOLOGICAL CONTEXT + SLIDESHOW ==================== */}
       <section className="epidemiology-split">
         <div
           className="slideshow-stage"
@@ -554,7 +665,7 @@ export default function OverviewView() {
         <div className="epidemiology-body">
           <div>
             <span className="status-badge high" style={{ marginBottom: '0.75rem' }}>Epidemiological Context</span>
-            <h2 style={{ fontSize: '1.35rem', marginBottom: '0.65rem' }}>Addressing India&apos;s Urban Asthma Burden</h2>
+            <h2 style={{ fontSize: '1.42rem', marginBottom: '0.65rem' }}>Addressing India&apos;s Urban Asthma Burden</h2>
             <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
               According to The Lancet Global Health, India accounts for 42.4% of global asthma deaths despite representing 11.1% of global cases. Winter inversion events in northern cities push ambient PM2.5 above 250–450 ug/m3, triggering acute airway inflammation hours before symptoms peak.
             </p>
@@ -568,17 +679,18 @@ export default function OverviewView() {
           </div>
 
           <button type="button" className="btn btn-secondary" onClick={() => navigateTo('research')}>
-            <span>Explore Dataset & Validation Benchmarks</span>
+            <span>Explore Dataset &amp; Validation Benchmarks</span>
             <ArrowRight size={15} />
           </button>
         </div>
       </section>
 
-      {/* FAQ Section */}
+      {/* ==================== 6. FAQ SECTION ==================== */}
       <section className="faq-section">
-        <div className="section-header" style={{ textAlign: 'center', display: 'block' }}>
-          <h2>Clinical & Technical Questions</h2>
-          <p>How predictions, safety overrides, and environmental telemetry work together.</p>
+        <div className="landing-section-head">
+          <span className="section-kicker">Clinical &amp; Technical FAQ</span>
+          <h2>Common Questions</h2>
+          <p>How predictions, entropy safety overrides, JWT security, and atmospheric telemetry work together.</p>
         </div>
 
         {FAQS.map((item, idx) => {
@@ -605,6 +717,33 @@ export default function OverviewView() {
             </div>
           );
         })}
+      </section>
+
+      {/* ==================== 7. BOTTOM CAPSTONE CTA BAND ==================== */}
+      <section className="cta-banner">
+        <div className="cta-banner-copy">
+          <div className="cta-kicker">
+            <Sparkles size={14} />
+            <span>Interactive Capstone Demonstration</span>
+          </div>
+          <h2>Experience Proactive Asthma Risk Triage Live</h2>
+          <p>
+            Run a live 6-model stacking assessment, inspect SHAP &amp; ROC analytics, or test our educational Asthma Info Assistant in the corner.
+          </p>
+        </div>
+        <div className="cta-banner-actions">
+          <button
+            type="button"
+            className="btn btn-hero-bright"
+            onClick={() => (isPatient ? navigateTo('patient', 1) : openRolePortal('patient', 'User'))}
+          >
+            <span>Try Risk Assessment</span>
+            <ArrowRight size={15} />
+          </button>
+          <button type="button" className="btn btn-hero-glass" onClick={() => navigateTo('research')}>
+            <span>View Research &amp; EDA</span>
+          </button>
+        </div>
       </section>
     </div>
   );

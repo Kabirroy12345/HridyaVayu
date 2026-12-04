@@ -216,5 +216,189 @@
       "rf_score": 0.4680989619745658,
       "gb_score": 0.27487228109425393
     }
+  ],
+  "recent_sensors": [
+    {
+      "id": 151,
+      "user_id": 1,
+      "timestamp": "2026-11-07 05:01:12.097172",
+      "air_quality": 160,
+      "pm25": 72.0,
+      "so2_level": 22.0,
+      "no2_level": 38.0,
+      "co2_level": 490.0,
+      "humidity": 58.0,
+      "temperature": 25.0
+    },
+    {
+      "id": 150,
+      "user_id": 1,
+      "timestamp": "2026-11-06 12:10:19.808336",
+      "air_quality": 160,
+      "pm25": 72.0,
+      "so2_level": 22.0,
+      "no2_level": 38.0,
+      "co2_level": 490.0,
+      "humidity": 58.0,
+      "temperature": 25.0
+    },
+    {
+      "id": 149,
+      "user_id": 1,
+      "timestamp": "2026-11-06 11:42:16.928119",
+      "air_quality": 160,
+      "pm25": 72.0,
+      "so2_level": 22.0,
+      "no2_level": 38.0,
+      "co2_level": 490.0,
+      "humidity": 58.0,
+      "temperature": 25.0
+    },
+    {
+      "id": 148,
+      "user_id": 1,
+      "timestamp": "2026-11-06 11:36:55.964190",
+      "air_quality": 160,
+      "pm25": 72.0,
+      "so2_level": 22.0,
+      "no2_level": 38.0,
+      "co2_level": 490.0,
+      "humidity": 58.0,
+      "temperature": 25.0
+    },
+    {
+      "id": 147,
+      "user_id": 1,
+      "timestamp": "2026-11-05 06:38:08.296339",
+      "air_quality": 185,
+      "pm25": 92.0,
+      "so2_level": 24.0,
+      "no2_level": 48.0,
+      "co2_level": 550.0,
+      "humidity": 65.0,
+      "temperature": 29.0
+    },
+    {
+      "id": 146,
+      "user_id": 1,
+      "timestamp": "2026-09-30 19:47:18.658195",
+      "air_quality": 30,
+      "pm25": 10.0,
+      "so2_level": 5.0,
+      "no2_level": 10.0,
+      "co2_level": 400.0,
+      "humidity": 50.0,
+      "temperature": 22.0
+    },
+    {
+      "id": 145,
+      "user_id": 1,
+      "timestamp": "2026-09-30 19:47:18.591824",
+      "air_quality": 130,
+      "pm25": 52.0,
+      "so2_level": 20.0,
+      "no2_level": 35.0,
+      "co2_level": 420.0,
+      "humidity": 65.0,
+      "temperature": 28.0
+    },
+    {
+      "id": 144,
+      "user_id": 1,
+      "timestamp": "2026-09-30 19:41:09.787664",
+      "air_quality": 30,
+      "pm25": 10.0,
+      "so2_level": 5.0,
+      "no2_level": 10.0,
+      "co2_level": 400.0,
+      "humidity": 50.0,
+      "temperature": 22.0
+    },
+    {
+      "id": 143,
+      "user_id": 1,
+      "timestamp": "2026-09-30 19:41:09.712087",
+      "air_quality": 130,
+      "pm25": 52.0,
+      "so2_level": 20.0,
+      "no2_level": 35.0,
+      "co2_level": 420.0,
+      "humidity": 65.0,
+      "temperature": 28.0
+    },
+    {
+      "id": 142,
+      "user_id": 3,
+      "timestamp": "2026-09-30 19:31:47.609666",
+      "air_quality": 178,
+      "pm25": 84.5,
+      "so2_level": 26.5,
+      "no2_level": 42.0,
+      "co2_level": 490.0,
+      "humidity": 72.0,
+      "temperature": 31.5
+    }
+  ],
+  "recent_alerts": [
+    {
+      "id": 72,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (62.0%) detected for Interview Demo Patient. Enact airway safety action plan.",
+      "timestamp": "2026-11-06 12:10:19.960387"
+    },
+    {
+      "id": 71,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (82.0%) detected for Interview Demo Patient. Enact airway safety action plan.",
+      "timestamp": "2026-11-06 11:42:17.006161"
+    },
+    {
+      "id": 70,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (82.0%) detected for Interview Demo Patient. Enact airway safety action plan.",
+      "timestamp": "2026-11-06 11:36:56.328940"
+    },
+    {
+      "id": 69,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (88.0%) detected for Alex Rivera. Enact airway safety action plan.",
+      "timestamp": "2026-11-05 06:38:08.366897"
+    },
+    {
+      "id": 68,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (88.0%) detected for Emergency Patient. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:47:18.715670"
+    },
+    {
+      "id": 67,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (63.6%) detected for Final Check Patient. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:47:18.636396"
+    },
+    {
+      "id": 66,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (88.0%) detected for Emergency Patient. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:41:09.833315"
+    },
+    {
+      "id": 65,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (63.6%) detected for Final Check Patient. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:41:09.767908"
+    },
+    {
+      "id": 64,
+      "user_id": 3,
+      "message": "Elevated Asthma Risk (88.0%) detected for Marcus Vance. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:31:42.728267"
+    },
+    {
+      "id": 63,
+      "user_id": 1,
+      "message": "Elevated Asthma Risk (97.7%) detected for Anonymous Patient. Enact airway safety action plan.",
+      "timestamp": "2026-09-30 19:31:42.567041"
+    }
   ]
 }
