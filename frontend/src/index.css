@@ -1435,3 +1435,347 @@ button, input, select, textarea { font-family: inherit; }
     border: none;
   }
 }
+
+/* ==========================================================================
+   5-Second Flash / Splash Landing Intro
+   ========================================================================== */
+.hv-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(circle at 22% 18%, #0f5f57 0%, #073934 45%, #041f1c 100%);
+  color: #f0fdfa;
+  overflow: hidden;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hv-splash-exit {
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+}
+
+.hv-splash-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
+  pointer-events: none;
+}
+
+.hv-splash-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.hv-splash-glow-1 {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: -80px;
+  background: rgba(20, 184, 166, 0.28);
+  animation: hvSplashFloat 6s ease-in-out infinite alternate;
+}
+
+.hv-splash-glow-2 {
+  width: 400px;
+  height: 400px;
+  bottom: -120px;
+  right: -70px;
+  background: rgba(253, 230, 138, 0.16);
+  animation: hvSplashFloat 7s ease-in-out infinite alternate-reverse;
+}
+
+.hv-splash-skip {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ecfdf5;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hv-splash-skip:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: translateY(-1px);
+}
+
+.hv-splash-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  animation: hvSplashReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hv-splash-emblem-wrap {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.6rem;
+}
+
+.hv-splash-ring {
+  position: absolute;
+  border-radius: 40px;
+  border: 1.5px solid rgba(94, 234, 212, 0.36);
+  pointer-events: none;
+}
+
+.hv-splash-ring-1 {
+  width: 148px;
+  height: 148px;
+  animation: hvBreathRing 2.6s ease-out infinite;
+}
+
+.hv-splash-ring-2 {
+  width: 174px;
+  height: 174px;
+  border-color: rgba(253, 230, 138, 0.26);
+  animation: hvBreathRing 2.6s ease-out 0.65s infinite;
+}
+
+.hv-splash-ring-3 {
+  width: 204px;
+  height: 204px;
+  border-color: rgba(94, 234, 212, 0.16);
+  animation: hvBreathRing 2.6s ease-out 1.3s infinite;
+}
+
+.hv-splash-logo-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.42),
+    0 0 42px rgba(20, 184, 166, 0.42);
+  animation: hvLogoBreath 2.6s ease-in-out infinite;
+}
+
+.hv-splash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(153, 246, 228, 0.26);
+  color: #99f6e4;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.95rem;
+}
+
+.hv-splash-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 5vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #ffffff;
+}
+
+.hv-splash-devanagari {
+  font-weight: 600;
+  font-size: 0.68em;
+  background: linear-gradient(120deg, #99f6e4 0%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-left: 0.35rem;
+}
+
+.hv-splash-tagline {
+  margin: 0 0 1.25rem;
+  max-width: 480px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(240, 253, 250, 0.84);
+}
+
+.hv-splash-ecg {
+  width: min(340px, 82vw);
+  height: 40px;
+  margin-bottom: 1.35rem;
+}
+
+.hv-splash-ecg-pulse {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: hvEcgDraw 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hv-splash-progress-wrap {
+  width: min(400px, 86vw);
+  margin-bottom: 1.3rem;
+}
+
+.hv-splash-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+
+.hv-splash-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2dd4bf 0%, #99f6e4 55%, #fde68a 100%);
+  transform-origin: left center;
+  animation: hvSplashProgress 5s linear forwards;
+}
+
+.hv-splash-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  color: rgba(204, 251, 241, 0.8);
+}
+
+.hv-splash-timer {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.hv-splash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.hv-splash-pills span {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: rgba(240, 253, 250, 0.84);
+}
+
+@keyframes hvSplashReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hvLogoBreath {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hvBreathRing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes hvEcgDraw {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -420;
+    opacity: 0.15;
+  }
+}
+
+@keyframes hvSplashProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hvSplashFloat {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(24px, 18px) scale(1.08);
+  }
+}
+
+@media (max-width: 640px) {
+  .hv-splash-skip {
+    top: 1rem;
+    right: 1rem;
+  }
+  .hv-splash-emblem-wrap {
+    width: 164px;
+    height: 164px;
+    margin-bottom: 1.2rem;
+  }
+  .hv-splash-meta {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

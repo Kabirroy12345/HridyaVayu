@@ -1,7 +1,8 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AppProvider, useApp } from './AppContext';
 import { Footer, Header, ToastContainer } from './components/Layout';
 import { ChatWidget } from './components/ChatWidget';
+import { SplashIntro } from './components/SplashIntro';
 import {
   AuthModal,
   DoctorSummaryModal,
@@ -28,9 +29,11 @@ function ViewFallback() {
 
 function MainLayout() {
   const { activeView } = useApp();
+  const [showSplash, setShowSplash] = useState(true);
 
   return (
     <div className="app-shell">
+      {showSplash && <SplashIntro onComplete={() => setShowSplash(false)} />}
       <Header />
 
       <main className="main-container">
