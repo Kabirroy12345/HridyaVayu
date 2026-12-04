@@ -117,4 +117,6 @@ export const api = {
   getRiskStats: () => requestJson('/api/stats', {}, { skipAuthRedirect: true }),
   getEdaData: () => requestJson('/api/eda_data', {}, { skipAuthRedirect: true }),
   getFiguresList: () => requestJson('/api/figures_list', {}, { skipAuthRedirect: true }),
+  sendChatMessage: (messages) =>
+    requestJson('/api/chat', { method: 'POST', body: JSON.stringify({ messages }) }, { skipAuthRedirect: true }),
 };

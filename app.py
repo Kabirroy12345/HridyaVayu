@@ -21,8 +21,18 @@ except ImportError:
         def __init__(self, *args, **kwargs): pass
     CORS = MockCORS
 from flask_migrate import Migrate
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from chatbot_service import (
+    ChatbotConfigError,
+    ChatbotProviderError,
+    ChatbotValidationError,
+    generate_asthma_reply,
+)
 
 from models import db, User, SensorData, Alert, QuizResponse
 from auth import (
@@ -135,6 +145,27 @@ aqi_service = RealTimeAQI()
 # ==================== FLASK & SQLALCHEMY SETUP ====================
 
 app = Flask(__name__, template_folder='web_ui', static_folder='web_ui')
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+CHAT_RATE_LIMIT_PER_MINUTE = max(1, int(os.environ.get("CHAT_RATE_LIMIT_PER_MINUTE", "5")))
+CHAT_RATE_LIMIT_PER_DAY = max(1, int(os.environ.get("CHAT_RATE_LIMIT_PER_DAY", "30")))
+RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://").strip() or "memory://"
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    storage_uri=RATELIMIT_STORAGE_URI,
+    default_limits=[],
+)
+
+
+@app.errorhandler(429)
+def handle_rate_limit_exceeded(e):
+    return jsonify({
+        "success": False,
+        "error": "You have sent too many messages in a short time. Please wait a bit before asking another question.",
+        "code": "rate_limit_exceeded",
+    }), 429
 
 cors_origins = os.environ.get("CORS_ORIGINS", "*")
 if cors_origins != "*":
@@ -1362,6 +1393,29 @@ def api_figures_list():
         {"id": "correlation_heatmap", "title": "Environmental Feature Correlations", "category": "EDA", "filename": "correlation_heatmap.png", "desc": "Correlation matrix across all pollutant and weather variables."}
     ]
     return jsonify({"success": True, "figures": figures})
+
+
+@app.route("/api/chat", methods=["POST"])
+@limiter.limit(lambda: f"{CHAT_RATE_LIMIT_PER_MINUTE} per minute;{CHAT_RATE_LIMIT_PER_DAY} per day")
+def api_chat():
+    """Public educational asthma chatbot endpoint (no JWT, no DB access)."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Request body must be valid JSON.",
+            "code": "invalid_json",
+        }), 400
+
+    try:
+        reply = generate_asthma_reply(data.get("messages"))
+        return jsonify({"success": True, "reply": reply})
+    except ChatbotValidationError as exc:
+        return jsonify({"success": False, "error": str(exc), "code": "validation_error"}), 400
+    except ChatbotConfigError as exc:
+        return jsonify({"success": False, "error": str(exc), "code": "chatbot_not_configured"}), 503
+    except ChatbotProviderError as exc:
+        return jsonify({"success": False, "error": str(exc), "code": exc.code}), exc.status_code
 
 # Initialize DB on load
 init_db()
