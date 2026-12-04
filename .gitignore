@@ -28,3 +28,6 @@ desktop.ini
 
 # Local untracked scratch/backups
 data/dataset_original.csv
+
+node_modules/
+frontend/node_modules/

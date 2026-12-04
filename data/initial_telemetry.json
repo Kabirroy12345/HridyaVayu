@@ -1,0 +1,220 @@
+{
+  "stats": {
+    "total_users": 3,
+    "total_sensors": 151,
+    "total_predictions": 115,
+    "high_risk_alerts": 72,
+    "avg_risk": 0.628
+  },
+  "distribution": {
+    "Low": 18,
+    "Medium": 54,
+    "High": 43
+  },
+  "six_model_metrics": {
+    "base_models": {
+      "XGBoost": {
+        "accuracy": 0.73,
+        "f1_score": 0.7180209954701164,
+        "roc_auc": 0.8363495506717054
+      },
+      "LightGBM": {
+        "accuracy": 0.74,
+        "f1_score": 0.735070739379641,
+        "roc_auc": 0.8379233520524135
+      },
+      "Random Forest": {
+        "accuracy": 0.7266666666666667,
+        "f1_score": 0.7119820426487092,
+        "roc_auc": 0.8222263214192722
+      },
+      "Gradient Boosting": {
+        "accuracy": 0.7,
+        "f1_score": 0.695820203892493,
+        "roc_auc": 0.8186518215916847
+      },
+      "Extra Trees": {
+        "accuracy": 0.7133333333333334,
+        "f1_score": 0.7027398188986574,
+        "roc_auc": 0.8172038725976594
+      },
+      "MLP Neural Net": {
+        "accuracy": 0.7433333333333333,
+        "f1_score": 0.7356954332973751,
+        "roc_auc": 0.8384838600713577
+      }
+    },
+    "stacking": {
+      "accuracy": 0.75,
+      "f1_score": 0.7450577747299846,
+      "roc_auc": 0.8488236799881773
+    }
+  },
+  "recent_predictions": [
+    {
+      "id": 115,
+      "timestamp": "2026-11-07T05:01:12.424012",
+      "patient_name": "Interview Demo Patient",
+      "risk_level": "Medium",
+      "score": 0.5333313561493002,
+      "aqi": 160.0,
+      "baseline_score": 0.5333313561493002,
+      "rf_score": 0.5826415598168525,
+      "gb_score": 0.5647030344699177
+    },
+    {
+      "id": 114,
+      "timestamp": "2026-11-06T12:10:19.971387",
+      "patient_name": "Interview Demo Patient",
+      "risk_level": "Medium",
+      "score": 0.62,
+      "aqi": 160.0,
+      "baseline_score": 0.5333313561493002,
+      "rf_score": 0.5826415598168525,
+      "gb_score": 0.5647030344699177
+    },
+    {
+      "id": 113,
+      "timestamp": "2026-11-06T11:42:17.018216",
+      "patient_name": "Interview Demo Patient",
+      "risk_level": "High",
+      "score": 0.8201028771401531,
+      "aqi": 160.0,
+      "baseline_score": 0.8201028771401531,
+      "rf_score": 0.7219899420586601,
+      "gb_score": 0.9476969512708766
+    },
+    {
+      "id": 112,
+      "timestamp": "2026-11-06T11:36:56.357917",
+      "patient_name": "Interview Demo Patient",
+      "risk_level": "High",
+      "score": 0.8201028771401531,
+      "aqi": 160.0,
+      "baseline_score": 0.8201028771401531,
+      "rf_score": 0.7219899420586601,
+      "gb_score": 0.9476969512708766
+    },
+    {
+      "id": 111,
+      "timestamp": "2026-11-05T06:38:08.376847",
+      "patient_name": "Alex Rivera",
+      "risk_level": "High",
+      "score": 0.88,
+      "aqi": 185.0,
+      "baseline_score": 0.4488083587373824,
+      "rf_score": 0.5899254201187834,
+      "gb_score": 0.4731215005139825
+    },
+    {
+      "id": 110,
+      "timestamp": "2026-09-30T19:47:18.722606",
+      "patient_name": "Emergency Patient",
+      "risk_level": "High",
+      "score": 0.88,
+      "aqi": 30.0,
+      "baseline_score": 0.3750357257926041,
+      "rf_score": 0.4680989619745658,
+      "gb_score": 0.27487228109425393
+    },
+    {
+      "id": 109,
+      "timestamp": "2026-09-30T19:47:18.642972",
+      "patient_name": "Final Check Patient",
+      "risk_level": "Medium",
+      "score": 0.635868135045119,
+      "aqi": 130.0,
+      "baseline_score": 0.6450792206012528,
+      "rf_score": 0.6287649524588151,
+      "gb_score": 0.638365774853356
+    },
+    {
+      "id": 108,
+      "timestamp": "2026-09-30T19:41:09.839247",
+      "patient_name": "Emergency Patient",
+      "risk_level": "High",
+      "score": 0.88,
+      "aqi": 30.0,
+      "baseline_score": 0.3750357257926041,
+      "rf_score": 0.4680989619745658,
+      "gb_score": 0.27487228109425393
+    },
+    {
+      "id": 107,
+      "timestamp": "2026-09-30T19:41:09.774732",
+      "patient_name": "Final Check Patient",
+      "risk_level": "Medium",
+      "score": 0.635868135045119,
+      "aqi": 130.0,
+      "baseline_score": 0.6450792206012528,
+      "rf_score": 0.6287649524588151,
+      "gb_score": 0.638365774853356
+    },
+    {
+      "id": 106,
+      "timestamp": "2026-09-30T19:31:42.736990",
+      "patient_name": "Marcus Vance",
+      "risk_level": "High",
+      "score": 0.88,
+      "aqi": 80.0,
+      "baseline_score": 0.5003323632286538,
+      "rf_score": 0.5433709554169146,
+      "gb_score": 0.6226040343989347
+    },
+    {
+      "id": 105,
+      "timestamp": "2026-09-30T19:31:42.575787",
+      "patient_name": "Anonymous Patient",
+      "risk_level": "High",
+      "score": 0.9766085437300962,
+      "aqi": 270.0,
+      "baseline_score": 0.9982010448352109,
+      "rf_score": 0.9487903520524996,
+      "gb_score": 0.9936304848551355
+    },
+    {
+      "id": 104,
+      "timestamp": "2026-09-30T19:31:42.442551",
+      "patient_name": "Anonymous Patient",
+      "risk_level": "Low",
+      "score": 0.08484214625028506,
+      "aqi": 25.0,
+      "baseline_score": 0.006847876212356305,
+      "rf_score": 0.20180282669973348,
+      "gb_score": 0.006878600819800983
+    },
+    {
+      "id": 103,
+      "timestamp": "2026-09-30T19:31:42.343947",
+      "patient_name": "Validation Subject Alpha",
+      "risk_level": "Medium",
+      "score": 0.474194051869695,
+      "aqi": 140.0,
+      "baseline_score": 0.4550559991564641,
+      "rf_score": 0.47745694567446023,
+      "gb_score": 0.4805001844215451
+    },
+    {
+      "id": 102,
+      "timestamp": "2026-09-30T19:31:42.213706",
+      "patient_name": "Sarah Connor",
+      "risk_level": "Medium",
+      "score": 0.6437284607187522,
+      "aqi": 135.0,
+      "baseline_score": 0.6649023756121206,
+      "rf_score": 0.6205270422338959,
+      "gb_score": 0.6563429217569244
+    },
+    {
+      "id": 101,
+      "timestamp": "2026-09-30T19:31:33.145852",
+      "patient_name": "Emergency Patient",
+      "risk_level": "High",
+      "score": 0.88,
+      "aqi": 30.0,
+      "baseline_score": 0.3750357257926041,
+      "rf_score": 0.4680989619745658,
+      "gb_score": 0.27487228109425393
+    }
+  ]
+}

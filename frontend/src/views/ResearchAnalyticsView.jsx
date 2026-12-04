@@ -127,26 +127,26 @@ export default function ResearchAnalyticsView() {
       {
         title: 'End-to-End System Architecture & Dataflow',
         category: 'Architecture',
-        src: '/figures/system_architecture_diagram.png',
+        src: 'figures/system_architecture_diagram.png',
         desc: 'Fuses 7 atmospheric streams from Open-Meteo CAMS with 5 GINA clinical inputs and 15 engineered interaction features.',
       },
       {
         title: '6-Model Stacking & Neuro-Symbolic Fusion',
         category: 'Architecture',
-        src: '/figures/ml_ensemble_architecture.png',
+        src: 'figures/ml_ensemble_architecture.png',
         desc: 'Level-1 heterogeneous estimators blended by regularized Logistic Regression with Shannon entropy safety gating.',
       },
       {
         title: 'Multimodal Feature Correlation Matrix',
         category: 'EDA',
-        src: '/figures/feature_correlation_heatmap.png',
+        src: 'figures/feature_correlation_heatmap.png',
         desc: 'Pearson correlations across ambient pollutants, weather variables, and exacerbation severity.',
       },
     ];
     const mapped = figures.map((f) => ({
       title: f.title,
       category: f.category || 'Evaluation',
-      src: `/figures/${f.filename}`,
+      src: `figures/${f.filename}`,
       desc: f.desc,
     }));
     const combined = [...arch, ...mapped];

@@ -18,11 +18,11 @@ import { LungsIcon } from '../components/Layout';
 import { api } from '../api';
 
 const SLIDES = [
-  { src: '/web_ui/assets/slideshow/slide_1.png', title: 'Asthma Impact and Early Detection Dashboard' },
-  { src: '/web_ui/assets/slideshow/slide_2.png', title: 'Indian Urban PM2.5 Trends' },
-  { src: '/web_ui/assets/slideshow/slide_3.png', title: "India's Rising Asthma Burden" },
-  { src: '/web_ui/assets/slideshow/slide_4.png', title: 'Urban Asthma Risk: Pollutant Insights' },
-  { src: '/web_ui/assets/slideshow/slide_5.png', title: 'Winter Air Pollution and Asthma Risk' },
+  { src: 'web_ui/assets/slideshow/slide_1.png', title: 'Asthma Impact and Early Detection Dashboard' },
+  { src: 'web_ui/assets/slideshow/slide_2.png', title: 'Indian Urban PM2.5 Trends' },
+  { src: 'web_ui/assets/slideshow/slide_3.png', title: "India's Rising Asthma Burden" },
+  { src: 'web_ui/assets/slideshow/slide_4.png', title: 'Urban Asthma Risk: Pollutant Insights' },
+  { src: 'web_ui/assets/slideshow/slide_5.png', title: 'Winter Air Pollution and Asthma Risk' },
 ];
 
 const FAQS = [
@@ -72,6 +72,7 @@ export default function OverviewView() {
     navigateTo,
     openRolePortal,
     currentUser,
+    isAuthenticated,
     isPhysician,
     isPatient,
     dosesUsed,
@@ -93,7 +94,7 @@ export default function OverviewView() {
   useEffect(() => {
     Promise.all([
       api.getRiskStats().catch(() => null),
-      api.getRecentPredictions().catch(() => null),
+      isAuthenticated ? api.getRecentPredictions().catch(() => null) : Promise.resolve(null),
     ]).then(([st, rec]) => {
       setLiveStats({
         total: st?.success ? st.total : null,
@@ -101,7 +102,7 @@ export default function OverviewView() {
         latest: rec?.success && rec.items?.length ? rec.items[0] : null,
       });
     });
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (slidePaused) return undefined;
@@ -329,7 +330,7 @@ export default function OverviewView() {
           </div>
 
           <div className="station-visual">
-            <img src="/web_ui/assets/connected_care_nebulizer_showcase.png" alt="Connected respiratory care monitoring device" />
+            <img src="web_ui/assets/connected_care_nebulizer_showcase.png" alt="Connected respiratory care monitoring device" />
           </div>
 
           <div className="station-metrics-row">
@@ -394,7 +395,7 @@ export default function OverviewView() {
           <div className="hero-compare-band">
             <div className="india-space-map">
               <img
-                src="/web_ui/assets/india_night_space_map.jpg"
+                src="web_ui/assets/india_night_space_map.jpg"
                 alt="India night city lights seen from outer space"
               />
               <div className="space-map-overlay">

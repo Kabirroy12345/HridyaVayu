@@ -41,7 +41,7 @@ function serveRepoAssetsInDev() {
 
 export default defineConfig({
   plugins: [react(), serveRepoAssetsInDev()],
-  base: '/web_ui/',
+  base: './',
   publicDir: false,
   build: {
     outDir: path.resolve(__dirname, '../web_ui'),

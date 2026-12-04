@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api } from './api';
+import { api, clearAuthToken, getAuthToken, setAuthToken, setUnauthorizedHandler } from './api';
 
 const AppContext = createContext(null);
 
@@ -72,9 +72,21 @@ export function AppProvider({ children }) {
   const [activeView, setActiveView] = useState('overview');
   const [patientStep, setPatientStep] = useState(1);
 
-  const [currentUser, setCurrentUser] = useState(() => {
+  // Migrate away from persistent localStorage user state to session-scoped JWT storage
+  const [authToken, setAuthTokenState] = useState(() => {
     try {
-      const saved = localStorage.getItem('hridyavayu_user');
+      localStorage.removeItem('hridyavayu_user');
+    } catch {
+      // ignore
+    }
+    return getAuthToken();
+  });
+
+  const [currentUser, setCurrentUserState] = useState(() => {
+    try {
+      const token = getAuthToken();
+      if (!token) return null;
+      const saved = sessionStorage.getItem('hridyavayu_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -100,8 +112,9 @@ export function AppProvider({ children }) {
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [lightbox, setLightbox] = useState({ open: false, src: '', title: '' });
 
-  const isPhysician = currentUser?.role === 'Admin';
-  const isPatient = Boolean(currentUser && currentUser.role !== 'Admin');
+  const isAuthenticated = Boolean(currentUser && authToken);
+  const isPhysician = Boolean(isAuthenticated && currentUser?.role === 'Admin');
+  const isPatient = Boolean(isAuthenticated && currentUser?.role !== 'Admin');
 
   const addToast = useCallback((message, type = 'info') => {
     const id = Date.now() + Math.random();
@@ -111,19 +124,41 @@ export function AppProvider({ children }) {
     }, 3600);
   }, []);
 
-  const persistUser = useCallback((user) => {
-    setCurrentUser(user);
-    if (user) {
-      localStorage.setItem('hridyavayu_user', JSON.stringify(user));
+  const setAuthSession = useCallback((token, user) => {
+    if (token && user) {
+      setAuthToken(token);
+      setAuthTokenState(token);
+      setCurrentUserState(user);
+      try {
+        sessionStorage.setItem('hridyavayu_user', JSON.stringify(user));
+      } catch {
+        // ignore
+      }
     } else {
-      localStorage.removeItem('hridyavayu_user');
-      localStorage.removeItem('airguard_token');
+      clearAuthToken();
+      setAuthTokenState(null);
+      setCurrentUserState(null);
     }
   }, []);
+
+  const persistUser = useCallback((user, token) => {
+    if (!user) {
+      setAuthSession(null, null);
+      return;
+    }
+    const activeToken = token || getAuthToken();
+    if (activeToken) {
+      setAuthSession(activeToken, user);
+    } else {
+      setCurrentUserState(user);
+    }
+  }, [setAuthSession]);
 
   const activeUserId = currentUser?.id || 1;
 
   const refreshPatientTelemetry = useCallback(async (uid) => {
+    const token = getAuthToken();
+    if (!token) return;
     const targetId = uid || activeUserId;
     try {
       const [inhalerRes, alertsRes, historyRes] = await Promise.all([
@@ -221,18 +256,20 @@ export function AppProvider({ children }) {
         setEnvData(nextEnv);
         setLastSyncedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
 
-        api.uploadSensorData({
-          user_id: activeUserId,
-          air_quality: Math.round(nextEnv.AQI),
-          pm25: nextEnv.PM25,
-          no2_level: nextEnv.NO2,
-          so2_level: nextEnv.SO2,
-          co2_level: nextEnv.CO2,
-          temperature: nextEnv.Temperature,
-          humidity: nextEnv.Humidity,
-        })
-          .then(() => refreshPatientTelemetry(activeUserId))
-          .catch(() => {});
+        if (getAuthToken() && currentUser) {
+          api.uploadSensorData({
+            user_id: activeUserId,
+            air_quality: Math.round(nextEnv.AQI),
+            pm25: nextEnv.PM25,
+            no2_level: nextEnv.NO2,
+            so2_level: nextEnv.SO2,
+            co2_level: nextEnv.CO2,
+            temperature: nextEnv.Temperature,
+            humidity: nextEnv.Humidity,
+          })
+            .then(() => refreshPatientTelemetry(activeUserId))
+            .catch(() => {});
+        }
 
         if (!silent) {
           addToast(
@@ -248,18 +285,49 @@ export function AppProvider({ children }) {
     } finally {
       setEnvLoading(false);
     }
-  }, [activeUserId, addToast, envData.lat, envData.lon, envData.stationId, envData.stationLabel, refreshPatientTelemetry]);
+  }, [activeUserId, addToast, currentUser, envData.lat, envData.lon, envData.stationId, envData.stationLabel, refreshPatientTelemetry]);
 
+  // Register global 401 handler
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setAuthSession(null, null);
+      setDosesUsed(0);
+      setActiveView('overview');
+      setAuthModal({ open: true, mode: 'login', role: 'User', redirectView: null });
+      addToast('Your JWT session expired or requires sign-in.', 'error');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [addToast, setAuthSession]);
+
+  // Verify existing JWT session on boot & check backend health
   useEffect(() => {
     api.getHealth()
       .then((h) => setHealthInfo(h))
       .catch(() => setHealthInfo({ status: 'offline', models_loaded: false }));
     syncLiveEnvironment({ useGps: true, silent: true });
+
+    const existingToken = getAuthToken();
+    if (existingToken) {
+      api.me()
+        .then((res) => {
+          if (res?.success && res.user) {
+            setAuthSession(existingToken, res.user);
+            refreshPatientTelemetry(res.user.id);
+          } else {
+            setAuthSession(null, null);
+          }
+        })
+        .catch(() => {
+          setAuthSession(null, null);
+        });
+    }
   }, []);
 
   useEffect(() => {
-    refreshPatientTelemetry(activeUserId);
-  }, [activeUserId, refreshPatientTelemetry]);
+    if (isAuthenticated) {
+      refreshPatientTelemetry(activeUserId);
+    }
+  }, [activeUserId, isAuthenticated, refreshPatientTelemetry]);
 
   useEffect(() => {
     if (!autoRefresh) return undefined;
@@ -284,18 +352,18 @@ export function AppProvider({ children }) {
   }, [authModal.open, doctorSummaryModal.open, lightbox.open, privacyModalOpen, profileModalOpen, sosModalOpen]);
 
   const navigateTo = useCallback((view, step) => {
-    if (view === 'physician' && currentUser && currentUser.role !== 'Admin') {
-      addToast('Physician Console is restricted to clinician accounts.', 'error');
+    if (view === 'physician' && (!isAuthenticated || currentUser?.role !== 'Admin')) {
+      addToast('Physician Console is restricted to clinician JWT accounts.', 'error');
       setAuthModal({ open: true, mode: 'login', role: 'Admin', redirectView: 'physician' });
       return;
     }
     setActiveView(view);
     if (view === 'patient' && step) setPatientStep(step);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [addToast, currentUser]);
+  }, [addToast, currentUser, isAuthenticated]);
 
   const openRolePortal = useCallback((view, requiredRole) => {
-    if (!currentUser) {
+    if (!isAuthenticated) {
       setAuthModal({
         open: true,
         mode: 'login',
@@ -304,8 +372,8 @@ export function AppProvider({ children }) {
       });
       return;
     }
-    if (requiredRole === 'Admin' && currentUser.role !== 'Admin') {
-      addToast('Please sign in with a Physician account to access the Physician Console.', 'info');
+    if (requiredRole === 'Admin' && currentUser?.role !== 'Admin') {
+      addToast('Please sign in with a Physician account (JWT Admin role) to access the Physician Console.', 'info');
       setAuthModal({
         open: true,
         mode: 'login',
@@ -315,14 +383,23 @@ export function AppProvider({ children }) {
       return;
     }
     navigateTo(view, view === 'patient' ? 1 : undefined);
-  }, [addToast, currentUser, navigateTo]);
+  }, [addToast, currentUser, isAuthenticated, navigateTo]);
 
-  const logout = useCallback(() => {
-    persistUser(null);
+  const logout = useCallback(async () => {
+    if (getAuthToken()) {
+      try {
+        await api.logout();
+      } catch {
+        // ignore logout network errors
+      }
+    }
+    setAuthSession(null, null);
     setDosesUsed(0);
+    setUserAlerts([]);
+    setSensorHistory([]);
     setActiveView('overview');
-    addToast('Signed out of session.', 'info');
-  }, [addToast, persistUser]);
+    addToast('Signed out — JWT session cleared.', 'info');
+  }, [addToast, setAuthSession]);
 
   return (
     <AppContext.Provider
@@ -333,9 +410,12 @@ export function AppProvider({ children }) {
         openRolePortal,
         patientStep,
         setPatientStep,
+        authToken,
         currentUser,
+        setAuthSession,
         setCurrentUser: persistUser,
         activeUserId,
+        isAuthenticated,
         isPhysician,
         isPatient,
         logout,

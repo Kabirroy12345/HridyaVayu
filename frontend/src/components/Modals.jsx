@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, Download, ExternalLink, Phone, Printer, Save, ShieldAlert, Stethoscope, Trash2, User as UserIcon, X } from 'lucide-react';
+import { Copy, Download, ExternalLink, KeyRound, Phone, Printer, Save, ShieldAlert, Stethoscope, Trash2, User as UserIcon, X } from 'lucide-react';
 import { useApp } from '../AppContext';
 import { api } from '../api';
 
 export function AuthModal() {
-  const { authModal, setAuthModal, setCurrentUser, addToast, navigateTo } = useApp();
-  const [mode, setMode] = useState(authModal.mode || 'login');
+  const { authModal, setAuthModal, setAuthSession, addToast, setActiveView, setPatientStep, refreshPatientTelemetry } = useApp();
+  const [mode, setMode] = useState(authModal.mode || 'login'); // 'login' | 'signup' | 'setup'
   const [role, setRole] = useState(authModal.role || 'User'); // 'User' (Patient) | 'Admin' (Physician)
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [phoneNo, setPhoneNo] = useState('');
   const [age, setAge] = useState('28');
@@ -16,83 +17,109 @@ export function AuthModal() {
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setMode(authModal.mode || 'login');
     setRole(authModal.role || 'User');
+    setErrorMsg('');
   }, [authModal.mode, authModal.role, authModal.open]);
 
   if (!authModal.open) return null;
-  const close = () => setAuthModal({ open: false, mode: 'login', role: 'User', redirectView: null });
+  const close = () => {
+    setErrorMsg('');
+    setAuthModal({ open: false, mode: 'login', role: 'User', redirectView: null });
+  };
 
-  const finishAuth = (user) => {
-    setCurrentUser(user);
+  const finishAuth = (token, user) => {
+    setAuthSession(token, user);
+    refreshPatientTelemetry(user.id);
     const isDoc = user.role === 'Admin';
-    addToast(`Signed in as ${user.name || user.username} (${isDoc ? 'Physician' : 'Patient'})`, 'success');
-    const target = authModal.redirectView || (isDoc ? 'physician' : 'patient');
+    addToast(`JWT authenticated as ${user.name || user.username} (${isDoc ? 'Physician' : 'Patient'})`, 'success');
+    const requested = authModal.redirectView;
+    const target = requested === 'physician' && !isDoc ? 'patient' : requested || (isDoc ? 'physician' : 'patient');
     close();
-    navigateTo(target, target === 'patient' ? 1 : undefined);
+    setActiveView(target);
+    if (target === 'patient') setPatientStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     setSubmitting(true);
     try {
       let res;
       if (mode === 'signup') {
         res = await api.signup({
-          username: username || fullName,
-          name: fullName || username,
-          full_name: fullName || username,
-          phone_no: phoneNo || undefined,
-          age: Number(age) || (role === 'Admin' ? 40 : 28),
+          username: username.trim(),
+          email: email.trim() || null,
+          password,
+          name: (fullName || username).trim(),
+          full_name: (fullName || username).trim(),
+          phone_no: phoneNo.trim(),
+          age: Number(age) || 28,
           gender,
-          medical_history:
-            medicalHistory ||
-            (role === 'Admin' ? 'Pulmonary & Respiratory Medicine' : 'Mild intermittent asthma'),
-          emergency_contact_name:
-            emergencyContactName ||
-            (role === 'Admin' ? 'Hospital Duty Desk' : 'Primary Family Contact'),
+          medical_history: medicalHistory || 'Mild intermittent asthma',
+          emergency_contact_name: emergencyContactName || 'Primary Family Contact',
           emergency_contact_phone: emergencyContactPhone || '+1-555-0188',
-          role,
+        });
+      } else if (mode === 'setup') {
+        res = await api.setupPassword({
+          identifier: username.trim(),
+          phone_no: phoneNo.trim(),
+          emergency_contact_phone: emergencyContactPhone.trim(),
+          new_password: password,
         });
       } else {
-        // Ensure Flask /api/auth/login maps selected role accurately
-        const loginUser =
-          role === 'Admin' && !username.toLowerCase().includes('admin')
-            ? `${username || 'clinician'}_admin`
-            : role === 'User' && username.toLowerCase().includes('admin')
-            ? username.replace(/admin/gi, 'patient')
-            : username;
-        res = await api.login({ username: loginUser, password });
+        res = await api.login({ identifier: username.trim(), password });
       }
 
-      if (res?.success && res.user) {
-        finishAuth({ ...res.user, role: mode === 'signup' ? role : res.user.role });
+      if (res?.success && res.user && res.access_token) {
+        finishAuth(res.access_token, res.user);
       } else {
-        addToast(res?.error || 'Authentication failed', 'error');
+        setErrorMsg(res?.error || 'Authentication failed. Please check your credentials.');
       }
     } catch (err) {
-      addToast(err.message || 'Could not reach authentication service', 'error');
+      if (err?.code === 'password_setup_required') {
+        setMode('setup');
+        setErrorMsg('This existing account does not have a password yet. Verify your phone and emergency contact phone to set one.');
+      } else {
+        setErrorMsg(err.message || 'Could not reach authentication service.');
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleQuickDemo = async (demoRole) => {
-    setSubmitting(true);
-    try {
-      const uname = demoRole === 'Admin' ? 'demo_admin' : 'demo_patient';
-      const res = await api.login({ username: uname, password: 'demo-password' });
-      if (res?.success && res.user) {
-        finishAuth(res.user);
+    setErrorMsg('');
+    // In GitHub Pages static sandbox mode, authenticate with real HS256 JWT in one click
+    if (typeof window !== 'undefined' && window.HRIDYAVAYU_STATIC_MODE && window.HridyaVayuEngine?.demoCredentials) {
+      setSubmitting(true);
+      try {
+        const creds = window.HridyaVayuEngine.demoCredentials(demoRole);
+        const res = await api.login(creds);
+        if (res?.success && res.user && res.access_token) {
+          finishAuth(res.access_token, res.user);
+        } else {
+          setErrorMsg(res?.error || 'Demo login failed.');
+        }
+      } catch (err) {
+        setErrorMsg(err.message || 'Demo login failed.');
+      } finally {
+        setSubmitting(false);
       }
-    } catch (err) {
-      addToast(err.message || 'Demo login failed', 'error');
-    } finally {
-      setSubmitting(false);
+      return;
     }
+
+    // Strict Flask backend mode: pre-fill identifier without embedding credentials
+    setMode('login');
+    setRole(demoRole);
+    setUsername(demoRole === 'Admin' ? 'demo_admin' : 'demo_user');
+    setPassword('');
+    setErrorMsg('Enter the password configured for this account (or switch to Register to create a new patient account).');
   };
 
   return (
@@ -102,15 +129,16 @@ export function AuthModal() {
           <div>
             <h3 style={{ fontSize: '1.15rem' }}>
               {mode === 'signup'
-                ? role === 'Admin'
-                  ? 'Register Attending Physician'
-                  : 'Register Patient Account'
+                ? 'Register Patient Account'
+                : mode === 'setup'
+                ? 'Complete Legacy Account Setup'
                 : role === 'Admin'
                 ? 'Physician Console Sign In'
-                : 'Patient Portal Sign In'}
+                : 'Sign In to HridyaVayu'}
             </h3>
-            <p style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
-              Role determines available clinical workflows and data access.
+            <p style={{ fontSize: '0.75rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600, marginTop: '0.15rem' }}>
+              <KeyRound size={12} />
+              <span>JWT Bearer Auth (HS256) &bull; Argon2id &bull; RBAC Protected</span>
             </p>
           </div>
           <button type="button" className="modal-close" onClick={close} aria-label="Close"><X size={18} /></button>
@@ -118,39 +146,48 @@ export function AuthModal() {
 
         {/* Mode Tabs */}
         <div className="primary-nav" style={{ marginBottom: '0.9rem', width: '100%' }}>
-          <button type="button" className={`nav-tab ${mode === 'login' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center' }} onClick={() => setMode('login')}>
+          <button type="button" className={`nav-tab ${mode === 'login' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center' }} onClick={() => { setMode('login'); setErrorMsg(''); }}>
             Sign In
           </button>
-          <button type="button" className={`nav-tab ${mode === 'signup' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center' }} onClick={() => setMode('signup')}>
+          <button type="button" className={`nav-tab ${mode === 'signup' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center' }} onClick={() => { setMode('signup'); setRole('User'); setErrorMsg(''); }}>
             Register
           </button>
         </div>
 
-        {/* Role Selector */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem', marginBottom: '1rem' }}>
-          <button
-            type="button"
-            className={`btn btn-sm ${role === 'User' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setRole('User')}
-          >
-            <UserIcon size={14} /><span>Patient Account</span>
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm ${role === 'Admin' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setRole('Admin')}
-          >
-            <Stethoscope size={14} /><span>Physician Account</span>
-          </button>
-        </div>
+        {mode === 'login' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem', marginBottom: '0.9rem' }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${role === 'User' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setRole('User')}
+            >
+              <UserIcon size={14} /><span>Patient Portal</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${role === 'Admin' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setRole('Admin')}
+            >
+              <Stethoscope size={14} /><span>Physician Console</span>
+            </button>
+          </div>
+        )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        {errorMsg && (
+          <div style={{ background: '#fef2f2', border: '1px solid #fecdd3', color: '#b91c1c', borderRadius: '8px', padding: '0.6rem 0.8rem', fontSize: '0.78rem', marginBottom: '0.85rem' }}>
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
           <div className="field">
-            <label className="field-label">{role === 'Admin' ? 'Clinician Username / ID' : 'Username'}</label>
+            <label className="field-label">
+              {mode === 'signup' ? 'Username' : mode === 'setup' ? 'Account Username or Phone' : 'Email, Username, or Phone'}
+            </label>
             <input
               type="text"
               className="input"
-              placeholder={role === 'Admin' ? 'e.g. dr.mitchell' : 'e.g. alex.rivera'}
+              placeholder={mode === 'signup' ? 'e.g. alex_rivera' : role === 'Admin' ? 'e.g. demo_admin' : 'e.g. demo_user or alex@example.com'}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -159,64 +196,67 @@ export function AuthModal() {
 
           {mode === 'signup' && (
             <>
-              <div className="field">
-                <label className="field-label">{role === 'Admin' ? 'Physician Full Name & Credentials' : 'Full Name'}</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder={role === 'Admin' ? 'Dr. Ananya Sen, MD' : 'Alex Rivera'}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
+              <div className="field-grid">
+                <div className="field">
+                  <label className="field-label">Email Address</label>
+                  <input type="email" className="input" placeholder="alex@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label className="field-label">Full Name</label>
+                  <input type="text" className="input" placeholder="Alex Rivera" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                </div>
               </div>
               <div className="field-grid">
                 <div className="field">
-                  <label className="field-label">Age</label>
-                  <input type="number" className="input" min="1" max="110" value={age} onChange={(e) => setAge(e.target.value)} />
+                  <label className="field-label">Phone Number</label>
+                  <input type="text" className="input" placeholder="+1-555-0143" value={phoneNo} onChange={(e) => setPhoneNo(e.target.value)} required />
                 </div>
                 <div className="field">
-                  <label className="field-label">Gender</label>
-                  <select className="select" value={gender} onChange={(e) => setGender(e.target.value)}>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <label className="field-label">Age / Gender</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem' }}>
+                    <input type="number" className="input" min="1" max="110" value={age} onChange={(e) => setAge(e.target.value)} />
+                    <select className="select" value={gender} onChange={(e) => setGender(e.target.value)}>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
                 </div>
               </div>
               <div className="field">
-                <label className="field-label">Phone Number</label>
-                <input type="text" className="input" placeholder="+91-98765-43210" value={phoneNo} onChange={(e) => setPhoneNo(e.target.value)} />
+                <label className="field-label">Asthma History / Allergies</label>
+                <input type="text" className="input" placeholder="Seasonal allergic asthma" value={medicalHistory} onChange={(e) => setMedicalHistory(e.target.value)} />
               </div>
-              <div className="field">
-                <label className="field-label">
-                  {role === 'Admin' ? 'Department / Clinical Specialty' : 'Asthma History / Allergies'}
-                </label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder={role === 'Admin' ? 'Pulmonary & Critical Care' : 'Seasonal allergic asthma'}
-                  value={medicalHistory}
-                  onChange={(e) => setMedicalHistory(e.target.value)}
-                />
-              </div>
-              {role === 'User' && (
-                <div className="field-grid">
-                  <div className="field">
-                    <label className="field-label">Emergency Contact</label>
-                    <input type="text" className="input" placeholder="Contact Name" value={emergencyContactName} onChange={(e) => setEmergencyContactName(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label className="field-label">Emergency Phone</label>
-                    <input type="text" className="input" placeholder="+1-555-0188" value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} />
-                  </div>
+              <div className="field-grid">
+                <div className="field">
+                  <label className="field-label">Emergency Contact</label>
+                  <input type="text" className="input" placeholder="Contact Name" value={emergencyContactName} onChange={(e) => setEmergencyContactName(e.target.value)} />
                 </div>
-              )}
+                <div className="field">
+                  <label className="field-label">Emergency Phone</label>
+                  <input type="text" className="input" placeholder="+1-555-0188" value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} />
+                </div>
+              </div>
             </>
           )}
 
+          {mode === 'setup' && (
+            <div className="field-grid">
+              <div className="field">
+                <label className="field-label">Registered Phone Number</label>
+                <input type="text" className="input" placeholder="+1-555-0143" value={phoneNo} onChange={(e) => setPhoneNo(e.target.value)} required />
+              </div>
+              <div className="field">
+                <label className="field-label">Emergency Contact Phone</label>
+                <input type="text" className="input" placeholder="+1-555-0188" value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} required />
+              </div>
+            </div>
+          )}
+
           <div className="field">
-            <label className="field-label">Password</label>
+            <label className="field-label">
+              {mode === 'signup' || mode === 'setup' ? 'Password (min 8 chars, letters + numbers)' : 'Password'}
+            </label>
             <input type="password" className="input" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
 
@@ -224,14 +264,16 @@ export function AuthModal() {
             {submitting
               ? 'Authenticating...'
               : mode === 'signup'
-              ? `Register as ${role === 'Admin' ? 'Physician' : 'Patient'}`
-              : `Sign In as ${role === 'Admin' ? 'Physician' : 'Patient'}`}
+              ? 'Register Patient & Issue JWT'
+              : mode === 'setup'
+              ? 'Verify Identity & Set Password'
+              : 'Sign In with JWT'}
           </button>
         </form>
 
         <div style={{ borderTop: '1px solid var(--border-hairline)', marginTop: '1rem', paddingTop: '0.85rem' }}>
           <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginBottom: '0.5rem', textAlign: 'center' }}>
-            Quick Demo Access
+            Quick Demo Access (HS256 JWT Session)
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" disabled={submitting} onClick={() => handleQuickDemo('User')}>
