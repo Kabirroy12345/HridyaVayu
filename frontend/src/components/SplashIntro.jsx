@@ -141,7 +141,7 @@ export function SplashIntro({ onComplete }) {
         <div className="hv-splash-pills">
           <span>6-Model Stacking Ensemble</span>
           <span>Live Open-Meteo CAMS</span>
-          <span>HS256 JWT + Asthma AI</span>
+          <span>Asthma Info AI Assistant</span>
         </div>
       </div>
     </div>

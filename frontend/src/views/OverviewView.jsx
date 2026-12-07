@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { MONITORING_STATIONS, useApp } from '../AppContext';
 import { api } from '../api';
+import heroDeviceImg from '../assets/connected_care_showcase.jpg';
+import indiaNightMapImg from '../assets/india_night_space_map.jpg';
 
 const SLIDES = [
   { src: 'web_ui/assets/slideshow/slide_1.png', title: 'Asthma Impact and Early Detection Dashboard' },
@@ -49,7 +51,7 @@ const PIPELINE_STEPS = [
     step: '03',
     icon: ShieldCheck,
     title: 'Proactive Care, SOS & Surveillance',
-    desc: 'Delivers actionable GINA directives, 200-dose smart inhaler adherence tracking, instant SOS 112 dispatch, an Asthma Info AI Chatbot, and a JWT-protected Physician Console.',
+    desc: 'Delivers actionable GINA directives, 200-dose smart inhaler adherence tracking, instant SOS 112 dispatch, an Asthma Info AI Chatbot, and a dedicated Physician Console.',
     tag: 'GINA Step-5 Guardrails',
   },
 ];
@@ -65,7 +67,7 @@ const FAQS = [
   },
   {
     q: 'How is patient & physician data secured?',
-    a: 'HridyaVayu enforces Argon2id password hashing, HS256 JWT Bearer token authentication, role-based access control (separating Patient and Physician/Admin scopes), and strict ownership checks on every clinical endpoint.',
+    a: 'HridyaVayu protects accounts with encrypted password storage, private session verification, strict separation between Patient and Physician portals, and per-user data ownership controls on every clinical endpoint.',
   },
   {
     q: 'Does HridyaVayu diagnose asthma or alter prescriptions?',
@@ -85,6 +87,31 @@ function getAqiCategory(aqi) {
   if (aqi >= 100) return 'Moderate-High';
   if (aqi >= 50) return 'Moderate';
   return 'Good';
+}
+
+function getAirwayAdvisory(aqi, pm25) {
+  if (aqi >= 150 || pm25 >= 55) {
+    return {
+      level: 'high',
+      tag: 'Elevated Flare-Up Hazard',
+      outdoor: 'Limit prolonged outdoor exertion, wear a fitted N95 mask outdoors, and keep windows closed during peak haze.',
+      clinical: 'Keep your GINA SABA/MART reliever within reach and run a 60-second triage check if chest tightness appears.',
+    };
+  }
+  if (aqi >= 80 || pm25 >= 25) {
+    return {
+      level: 'medium',
+      tag: 'Moderate Trigger Caution',
+      outdoor: 'Sensitive airways may react to traffic PM2.5/NO2; prefer shaded morning hours and avoid high-exhaust roads.',
+      clinical: 'Stay consistent with daily controller therapy and log any evening wheezing or peak-flow dip.',
+    };
+  }
+  return {
+    level: 'low',
+    tag: 'Low Airway Exposure',
+    outdoor: 'Ambient particulate load is currently favorable for normal outdoor movement and light cardio.',
+    clinical: 'Continue baseline GINA controller routine and keep weekly environmental logs synced for trend tracking.',
+  };
 }
 
 const CITY_MAP_COORDS = {
@@ -206,6 +233,8 @@ export default function OverviewView() {
     },
   ];
 
+  const advisory = getAirwayAdvisory(envData.AQI, envData.PM25);
+
   return (
     <div className="landing-flow">
       {/* ==================== 1. FLAGSHIP ATMOSPHERIC HERO ==================== */}
@@ -222,7 +251,7 @@ export default function OverviewView() {
           </h1>
 
           <p className="hero-copy hero-copy-light">
-            HridyaVayu fuses live European CAMS atmospheric satellite telemetry with standardized GINA clinical intake, a 6-model stacking ensemble, entropy-gated safety guardrails, and JWT-secured clinical surveillance.
+            HridyaVayu fuses live European CAMS atmospheric satellite telemetry with standardized GINA clinical intake, a 6-model stacking ensemble, entropy-gated safety guardrails, and role-separated clinical surveillance.
           </p>
 
           <div className="hero-actions">
@@ -316,8 +345,38 @@ export default function OverviewView() {
               <span>High-Risk Recall</span>
             </div>
             <div className="hero-meta-item">
-              <strong>HS256</strong>
-              <span>JWT + RBAC Secured</span>
+              <strong>24/7</strong>
+              <span>Asthma AI &amp; SOS 112</span>
+            </div>
+          </div>
+
+          {/* Live Airway Protection Advisory filling bottom-left hero space cleanly */}
+          <div className="hero-advisory-card">
+            <div className="hero-advisory-head">
+              <div className="hero-advisory-title">
+                <ShieldCheck size={15} />
+                <span>Live Airway Advisory &bull; {envData.stationLabel}</span>
+              </div>
+              <span className={`hero-advisory-pill ${advisory.level}`}>
+                {advisory.tag}
+              </span>
+            </div>
+
+            <div className="hero-advisory-grid">
+              <div className="hero-advisory-item">
+                <strong>Outdoor &amp; Airway Shield</strong>
+                <p>{advisory.outdoor}</p>
+              </div>
+              <div className="hero-advisory-item">
+                <strong>GINA Reliever Protocol</strong>
+                <p>{advisory.clinical}</p>
+              </div>
+            </div>
+
+            <div className="hero-advisory-foot">
+              <span><span className="hero-mini-dot" /> 6-Model Ensemble Ready</span>
+              <span><span className="hero-mini-dot" /> Entropy Gate H(P) Armed</span>
+              <span><span className="hero-mini-dot" /> {envData.isFallback ? 'Baseline Telemetry' : 'Open-Meteo CAMS Synced'}</span>
             </div>
           </div>
         </div>
@@ -350,7 +409,12 @@ export default function OverviewView() {
           </div>
 
           <div className="station-visual station-visual-framed">
-            <img src="web_ui/assets/connected_care_nebulizer_showcase.png" alt="Connected respiratory care monitoring device" />
+            <img
+              src={heroDeviceImg}
+              alt="Connected respiratory care monitoring device"
+              loading="eager"
+              decoding="async"
+            />
             <div className="station-visual-chip">
               <span className={`live-dot ${envData.isFallback ? 'fallback' : ''}`} />
               <span>{envData.isFallback ? 'Baseline Telemetry' : 'Open-Meteo CAMS Live'}</span>
@@ -419,8 +483,9 @@ export default function OverviewView() {
           <div className="hero-compare-band hero-compare-light">
             <div className="india-space-map">
               <img
-                src="web_ui/assets/india_night_space_map.jpg"
+                src={indiaNightMapImg}
                 alt="India night city lights seen from outer space"
+                loading="lazy"
               />
               <div className="space-map-overlay">
                 <span className="space-map-tag">India Air Shed &bull; Night Satellite View</span>
@@ -556,11 +621,11 @@ export default function OverviewView() {
         </div>
         <div className="pillar-box pillar-elevated">
           <div className="pillar-top-row">
-            <div className="pillar-icon-wrap"><KeyRound size={18} /></div>
-            <span className="pillar-chip mono">HS256 JWT</span>
+            <div className="pillar-icon-wrap"><Bot size={18} /></div>
+            <span className="pillar-chip mono">Care &amp; AI</span>
           </div>
-          <h3>JWT RBAC &amp; Asthma AI</h3>
-          <p>Argon2id + HS256 JWT security, inhaler tracking, SOS dispatch, and an educational Asthma Info Assistant.</p>
+          <h3>Inhaler, SOS &amp; Asthma AI</h3>
+          <p>200-dose smart inhaler adherence tracking, instant SOS 112 escalation, and an educational Asthma Info Assistant.</p>
         </div>
       </section>
 
@@ -594,7 +659,7 @@ export default function OverviewView() {
             <span>Physician Surveillance Console</span>
           </div>
           <h3>Cohort Triage, Longitudinal Telemetry &amp; Benchmarks</h3>
-          <p>Role-gated clinician cockpit secured by Admin JWT claims for rapid population-level respiratory oversight.</p>
+          <p>Dedicated clinician cockpit with cohort surveillance and real-time triage analytics for rapid respiratory oversight.</p>
           <ul className="role-checklist">
             <li><CheckCircle2 size={15} /><span>Live patient risk triage stream with model-by-model breakdown</span></li>
             <li><CheckCircle2 size={15} /><span>Sensor telemetry audit logs &amp; elevated-risk alert feed</span></li>
@@ -690,7 +755,7 @@ export default function OverviewView() {
         <div className="landing-section-head">
           <span className="section-kicker">Clinical &amp; Technical FAQ</span>
           <h2>Common Questions</h2>
-          <p>How predictions, entropy safety overrides, JWT security, and atmospheric telemetry work together.</p>
+          <p>How predictions, entropy safety overrides, account privacy, and atmospheric telemetry work together.</p>
         </div>
 
         {FAQS.map((item, idx) => {

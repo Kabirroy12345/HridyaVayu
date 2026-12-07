@@ -36,7 +36,7 @@ export function AuthModal() {
     setAuthSession(token, user);
     refreshPatientTelemetry(user.id);
     const isDoc = user.role === 'Admin';
-    addToast(`JWT authenticated as ${user.name || user.username} (${isDoc ? 'Physician' : 'Patient'})`, 'success');
+    addToast(`Signed in as ${user.name || user.username} (${isDoc ? 'Physician' : 'Patient'})`, 'success');
     const requested = authModal.redirectView;
     const target = requested === 'physician' && !isDoc ? 'patient' : requested || (isDoc ? 'physician' : 'patient');
     close();
@@ -136,9 +136,8 @@ export function AuthModal() {
                 ? 'Physician Console Sign In'
                 : 'Sign In to HridyaVayu'}
             </h3>
-            <p style={{ fontSize: '0.75rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600, marginTop: '0.15rem' }}>
-              <KeyRound size={12} />
-              <span>JWT Bearer Auth (HS256) &bull; Argon2id &bull; RBAC Protected</span>
+            <p style={{ fontSize: '0.75rem', color: 'var(--ink-secondary)', marginTop: '0.15rem' }}>
+              Protected access for Patient and Physician portals
             </p>
           </div>
           <button type="button" className="modal-close" onClick={close} aria-label="Close"><X size={18} /></button>
@@ -262,18 +261,18 @@ export function AuthModal() {
 
           <button type="submit" className="btn btn-primary" disabled={submitting} style={{ marginTop: '0.2rem' }}>
             {submitting
-              ? 'Authenticating...'
+              ? 'Signing in...'
               : mode === 'signup'
-              ? 'Register Patient & Issue JWT'
+              ? 'Create Patient Account'
               : mode === 'setup'
               ? 'Verify Identity & Set Password'
-              : 'Sign In with JWT'}
+              : 'Sign In'}
           </button>
         </form>
 
         <div style={{ borderTop: '1px solid var(--border-hairline)', marginTop: '1rem', paddingTop: '0.85rem' }}>
           <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginBottom: '0.5rem', textAlign: 'center' }}>
-            Quick Demo Access (HS256 JWT Session)
+            Quick Demo Access
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" disabled={submitting} onClick={() => handleQuickDemo('User')}>

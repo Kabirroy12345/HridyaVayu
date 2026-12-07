@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Compass,
   Info,
-  KeyRound,
   Lock,
   LogOut,
   MapPin,
@@ -18,7 +17,6 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { MONITORING_STATIONS, useApp } from '../AppContext';
-import { decodeJwtPayload } from '../api';
 import { HridyaVayuLogo } from './BrandLogo';
 
 export function LungsIcon({ size = 20 }) {
@@ -30,7 +28,6 @@ export function Header() {
     activeView,
     navigateTo,
     openRolePortal,
-    authToken,
     currentUser,
     isAuthenticated,
     isPhysician,
@@ -218,22 +215,15 @@ export function Header() {
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => setProfileModalOpen(true)}
-                  title={(() => {
-                    const p = decodeJwtPayload(authToken);
-                    const mins = p?.exp ? Math.max(1, Math.round((p.exp * 1000 - Date.now()) / 60000)) : 60;
-                    return `Edit Profile • JWT HS256 (${currentUser?.role}) • ${mins}m remaining`;
-                  })()}
+                  title={`Edit Profile (${isPhysician ? 'Physician' : 'Patient'})`}
                 >
                   <UserIcon size={14} />
                   <span>{displayName.split(' ')[0]}</span>
                   <span className={`status-badge ${isPhysician ? 'low' : 'neutral'}`} style={{ padding: '0.06rem 0.4rem', fontSize: '0.64rem' }}>
                     {isPhysician ? 'Physician' : 'Patient'}
                   </span>
-                  <span className="mono" style={{ fontSize: '0.62rem', color: '#059669', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
-                    <KeyRound size={10} />JWT
-                  </span>
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={logout} aria-label="Sign out" title="Sign out & clear JWT">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={logout} aria-label="Sign out" title="Sign out">
                   <LogOut size={15} />
                 </button>
               </div>

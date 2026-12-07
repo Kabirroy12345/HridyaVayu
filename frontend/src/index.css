@@ -639,6 +639,7 @@ button, input, select, textarea { font-family: inherit; }
 .hero-editorial {
   position: relative;
   overflow: hidden;
+  align-items: stretch;
   background:
     radial-gradient(circle at 12% 14%, rgba(20, 184, 166, 0.24) 0%, transparent 45%),
     radial-gradient(circle at 86% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
@@ -659,7 +660,13 @@ button, input, select, textarea { font-family: inherit; }
   pointer-events: none;
 }
 
-.hero-left-col { position: relative; z-index: 1; }
+.hero-left-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
 .hero-eyebrow-pill {
   display: inline-flex;
@@ -769,6 +776,115 @@ button, input, select, textarea { font-family: inherit; }
 }
 .hero-editorial .hero-meta-item strong { color: #ffffff; font-size: 1.15rem; }
 .hero-editorial .hero-meta-item span { color: rgba(204, 251, 241, 0.82); font-size: 0.72rem; }
+
+/* Live Airway Protection Advisory Card (fills bottom-left hero balance) */
+.hero-advisory-card {
+  margin-top: auto;
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(153, 246, 228, 0.22);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.hero-meta-strip-4 {
+  margin-bottom: 1.15rem;
+}
+.hero-advisory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.hero-advisory-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #f0fdfa;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.hero-advisory-title svg { color: #5eead4; flex-shrink: 0; }
+.hero-advisory-pill {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+.hero-advisory-pill.high {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+}
+.hero-advisory-pill.medium {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+.hero-advisory-pill.low {
+  background: rgba(52, 211, 153, 0.2);
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.hero-advisory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.hero-advisory-item {
+  background: rgba(4, 31, 28, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 0.68rem 0.8rem;
+}
+.hero-advisory-item strong {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #99f6e4;
+  margin-bottom: 0.25rem;
+}
+.hero-advisory-item p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: rgba(240, 253, 250, 0.86);
+}
+.hero-advisory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(204, 251, 241, 0.82);
+}
+.hero-advisory-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+.hero-mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  display: inline-block;
+}
+@media (max-width: 720px) {
+  .hero-advisory-grid { grid-template-columns: 1fr; }
+}
 
 .station-card-elevated {
   position: relative;

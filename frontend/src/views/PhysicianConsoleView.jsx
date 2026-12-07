@@ -514,7 +514,16 @@ export default function PhysicianConsoleView() {
                 <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>No clinical alerts logged yet.</p>
               ) : (
                 allAlerts.map((a) => (
-                  <div key={a.id} className="card-subtle" style={{ padding: '0.65rem 0.85rem', borderLeft: '3px solid var(--status-high)', fontSize: '0.8rem' }}>
+                  <div
+                    key={a.id}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid var(--border-hairline)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '0.65rem 0.85rem',
+                      fontSize: '0.8rem',
+                    }}
+                  >
                     <div>{a.message}</div>
                     <div className="mono" style={{ fontSize: '0.69rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>{a.timestamp}</div>
                   </div>

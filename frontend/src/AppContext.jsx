@@ -294,7 +294,7 @@ export function AppProvider({ children }) {
       setDosesUsed(0);
       setActiveView('overview');
       setAuthModal({ open: true, mode: 'login', role: 'User', redirectView: null });
-      addToast('Your JWT session expired or requires sign-in.', 'error');
+      addToast('Your session expired. Please sign in again.', 'error');
     });
     return () => setUnauthorizedHandler(null);
   }, [addToast, setAuthSession]);
@@ -353,7 +353,7 @@ export function AppProvider({ children }) {
 
   const navigateTo = useCallback((view, step) => {
     if (view === 'physician' && (!isAuthenticated || currentUser?.role !== 'Admin')) {
-      addToast('Physician Console is restricted to clinician JWT accounts.', 'error');
+      addToast('Physician Console is restricted to Physician accounts.', 'error');
       setAuthModal({ open: true, mode: 'login', role: 'Admin', redirectView: 'physician' });
       return;
     }
@@ -373,7 +373,7 @@ export function AppProvider({ children }) {
       return;
     }
     if (requiredRole === 'Admin' && currentUser?.role !== 'Admin') {
-      addToast('Please sign in with a Physician account (JWT Admin role) to access the Physician Console.', 'info');
+      addToast('Please sign in with a Physician account to access the Physician Console.', 'info');
       setAuthModal({
         open: true,
         mode: 'login',
@@ -398,7 +398,7 @@ export function AppProvider({ children }) {
     setUserAlerts([]);
     setSensorHistory([]);
     setActiveView('overview');
-    addToast('Signed out — JWT session cleared.', 'info');
+    addToast('Signed out successfully.', 'info');
   }, [addToast, setAuthSession]);
 
   return (
